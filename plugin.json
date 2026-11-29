@@ -1,0 +1,17 @@
+{
+  "id": "blacksharkBattery",
+  "name": "BlackShark Battery",
+  "description": "Battery monitor, 7.1 Virtual Surround, Chroma RGB & 64-bit DSP studio controls for Razer BlackShark & Kraken headsets with AutoEQ",
+  "version": "1.9.0",
+  "requires_dms": ">=1.6.1",
+  "license": "GPL-3.0",
+  "author": "Vasa2",
+  "repo": "https://github.com/Vasa2/blackshark-bettary",
+  "type": "widget",
+  "capabilities": ["dankbar-widget"],
+  "component": "./BlackSharkBattery.qml",
+  "settings": "./Settings.qml",
+  "dependencies": ["python3", "pipewire", "wireplumber", "easyeffects"],
+  "permissions": ["settings_read", "settings_write", "process"],
+  "icon": "headphones"
+}
