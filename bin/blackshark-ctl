@@ -5012,8 +5012,8 @@ def cmd_volume_sync():
 
 
 def print_help():
-    print("""Razer BlackShark V2 HyperSpeed Hardware Controller CLI
-Usage: blackshark-ctl <command> [args]
+    print("""RHS — Razer Headset Studio Controller CLI
+Usage: rhs-ctl <command> [args]  (alias: blackshark-ctl)
 
 Commands:
   status [--json]          Read headset status, registers, bass boost & EQ profiles

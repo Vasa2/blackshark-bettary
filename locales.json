@@ -286,7 +286,9 @@
     "Добавьте в NixOS configuration.nix:": "Add to NixOS configuration.nix:",
     "Установите для вашей ОС:": "Install for your OS:",
     "Копировать": "Copy",
-    "Нет прав записи USB HID (/dev/hidraw*) для аппаратного DSP. Выполните:": "No USB HID write permission (/dev/hidraw*) for hardware DSP. Run:"
+    "Нет прав записи USB HID (/dev/hidraw*) для аппаратного DSP. Выполните:": "No USB HID write permission (/dev/hidraw*) for hardware DSP. Run:",
+    "Настройки RHS (Razer Headset Studio)": "RHS Settings (Razer Headset Studio)",
+    "Студия звука, 7.1 Spatial, Chroma RGB и мониторинг для Razer BlackShark и Kraken": "Audio Studio, 7.1 Spatial, Chroma RGB & Battery for Razer BlackShark & Kraken"
   },
   "uk": {
     "Основные": "Основні",
@@ -575,7 +577,9 @@
     "Добавьте в NixOS configuration.nix:": "Додайте до NixOS configuration.nix:",
     "Установите для вашей ОС:": "Встановіть для вашої ОС:",
     "Копировать": "Копіювати",
-    "Нет прав записи USB HID (/dev/hidraw*) для аппаратного DSP. Выполните:": "Немає прав запису USB HID (/dev/hidraw*) для апаратного DSP. Виконайте:"
+    "Нет прав записи USB HID (/dev/hidraw*) для аппаратного DSP. Выполните:": "Немає прав запису USB HID (/dev/hidraw*) для апаратного DSP. Виконайте:",
+    "Настройки RHS (Razer Headset Studio)": "Налаштування RHS (Razer Headset Studio)",
+    "Студия звука, 7.1 Spatial, Chroma RGB и мониторинг для Razer BlackShark и Kraken": "Студія звуку, 7.1 Spatial, Chroma RGB та моніторинг для Razer BlackShark і Kraken"
   },
   "de": {
     "Основные": "Allgemein",
@@ -864,7 +868,9 @@
     "Добавьте в NixOS configuration.nix:": "Zu NixOS configuration.nix hinzufügen:",
     "Установите для вашей ОС:": "Für Ihr Betriebssystem installieren:",
     "Копировать": "Kopieren",
-    "Нет прав записи USB HID (/dev/hidraw*) для аппаратного DSP. Выполните:": "Keine USB-HID-Schreibrechte (/dev/hidraw*) für Hardware-DSP. Ausführen:"
+    "Нет прав записи USB HID (/dev/hidraw*) для аппаратного DSP. Выполните:": "Keine USB-HID-Schreibrechte (/dev/hidraw*) für Hardware-DSP. Ausführen:",
+    "Настройки RHS (Razer Headset Studio)": "RHS-Einstellungen (Razer Headset Studio)",
+    "Студия звука, 7.1 Spatial, Chroma RGB и мониторинг для Razer BlackShark и Kraken": "Audio-Studio, 7.1 Spatial, Chroma RGB & Akku für Razer BlackShark & Kraken"
   },
   "zh_CN": {
     "Основные": "常规",
@@ -1153,7 +1159,9 @@
     "Добавьте в NixOS configuration.nix:": "添加到 NixOS configuration.nix：",
     "Установите для вашей ОС:": "针对您的系统安装：",
     "Копировать": "复制",
-    "Нет прав записи USB HID (/dev/hidraw*) для аппаратного DSP. Выполните:": "缺少硬件 DSP 所需的 USB HID (/dev/hidraw*) 写入权限。请运行："
+    "Нет прав записи USB HID (/dev/hidraw*) для аппаратного DSP. Выполните:": "缺少硬件 DSP 所需的 USB HID (/dev/hidraw*) 写入权限。请运行：",
+    "Настройки RHS (Razer Headset Studio)": "RHS 设置 (Razer Headset Studio)",
+    "Студия звука, 7.1 Spatial, Chroma RGB и мониторинг для Razer BlackShark и Kraken": "适用于 Razer BlackShark 与 Kraken 的音频工作室、7.1 空间音效、Chroma RGB 与电量监控"
   },
   "es": {
     "Основные": "General",
@@ -1442,7 +1450,9 @@
     "Добавьте в NixOS configuration.nix:": "Añade en NixOS configuration.nix:",
     "Установите для вашей ОС:": "Instala para tu sistema:",
     "Копировать": "Copiar",
-    "Нет прав записи USB HID (/dev/hidraw*) для аппаратного DSP. Выполните:": "Sin permiso de escritura USB HID (/dev/hidraw*) para DSP por hardware. Ejecuta:"
+    "Нет прав записи USB HID (/dev/hidraw*) для аппаратного DSP. Выполните:": "Sin permiso de escritura USB HID (/dev/hidraw*) para DSP por hardware. Ejecuta:",
+    "Настройки RHS (Razer Headset Studio)": "Ajustes de RHS (Razer Headset Studio)",
+    "Студия звука, 7.1 Spatial, Chroma RGB и мониторинг для Razer BlackShark и Kraken": "Estudio de audio, 7.1 Spatial, Chroma RGB y batería para Razer BlackShark y Kraken"
   },
   "pt_BR": {
     "Основные": "Geral",
@@ -1731,7 +1741,9 @@
     "Добавьте в NixOS configuration.nix:": "Adicione em NixOS configuration.nix:",
     "Установите для вашей ОС:": "Instale para o seu sistema:",
     "Копировать": "Copiar",
-    "Нет прав записи USB HID (/dev/hidraw*) для аппаратного DSP. Выполните:": "Sem permissão de escrita USB HID (/dev/hidraw*) para DSP de hardware. Execute:"
+    "Нет прав записи USB HID (/dev/hidraw*) для аппаратного DSP. Выполните:": "Sem permissão de escrita USB HID (/dev/hidraw*) para DSP de hardware. Execute:",
+    "Настройки RHS (Razer Headset Studio)": "Configurações do RHS (Razer Headset Studio)",
+    "Студия звука, 7.1 Spatial, Chroma RGB и мониторинг для Razer BlackShark и Kraken": "Estúdio de Áudio, 7.1 Spatial, Chroma RGB e Bateria para Razer BlackShark e Kraken"
   },
   "pl": {
     "Основные": "Ogólne",
@@ -2020,7 +2032,9 @@
     "Добавьте в NixOS configuration.nix:": "Dodaj do NixOS configuration.nix:",
     "Установите для вашей ОС:": "Zainstaluj dla swojego systemu:",
     "Копировать": "Kopiuj",
-    "Нет прав записи USB HID (/dev/hidraw*) для аппаратного DSP. Выполните:": "Brak uprawnień zapisu USB HID (/dev/hidraw*) dla sprzętowego DSP. Uruchom:"
+    "Нет прав записи USB HID (/dev/hidraw*) для аппаратного DSP. Выполните:": "Brak uprawnień zapisu USB HID (/dev/hidraw*) dla sprzętowego DSP. Uruchom:",
+    "Настройки RHS (Razer Headset Studio)": "Ustawienia RHS (Razer Headset Studio)",
+    "Студия звука, 7.1 Spatial, Chroma RGB и мониторинг для Razer BlackShark и Kraken": "Studio audio, 7.1 Spatial, Chroma RGB i bateria dla Razer BlackShark i Kraken"
   },
   "fr": {
     "Основные": "Général",
@@ -2309,7 +2323,9 @@
     "Добавьте в NixOS configuration.nix:": "Ajoutez dans NixOS configuration.nix :",
     "Установите для вашей ОС:": "Installer pour votre système :",
     "Копировать": "Copier",
-    "Нет прав записи USB HID (/dev/hidraw*) для аппаратного DSP. Выполните:": "Pas de permission d'écriture USB HID (/dev/hidraw*) pour le DSP matériel. Exécutez :"
+    "Нет прав записи USB HID (/dev/hidraw*) для аппаратного DSP. Выполните:": "Pas de permission d'écriture USB HID (/dev/hidraw*) pour le DSP matériel. Exécutez :",
+    "Настройки RHS (Razer Headset Studio)": "Paramètres RHS (Razer Headset Studio)",
+    "Студия звука, 7.1 Spatial, Chroma RGB и мониторинг для Razer BlackShark и Kraken": "Studio audio, 7.1 Spatial, Chroma RGB et batterie pour Razer BlackShark et Kraken"
   },
   "ja": {
     "Основные": "一般",
@@ -2598,7 +2614,9 @@
     "Добавьте в NixOS configuration.nix:": "NixOSの configuration.nix に追加:",
     "Установите для вашей ОС:": "お使いのOS向けにインストール:",
     "Копировать": "コピー",
-    "Нет прав записи USB HID (/dev/hidraw*) для аппаратного DSP. Выполните:": "ハードウェアDSP用のUSB HID (/dev/hidraw*) 書き込み権限がありません。実行してください:"
+    "Нет прав записи USB HID (/dev/hidraw*) для аппаратного DSP. Выполните:": "ハードウェアDSP用のUSB HID (/dev/hidraw*) 書き込み権限がありません。実行してください:",
+    "Настройки RHS (Razer Headset Studio)": "RHS 設定 (Razer Headset Studio)",
+    "Студия звука, 7.1 Spatial, Chroma RGB и мониторинг для Razer BlackShark и Kraken": "Razer BlackShark / Kraken 用オーディオスタジオ・7.1 Spatial・Chroma RGB・バッテリー管理"
   },
   "ko": {
     "Основные": "일반",
@@ -2887,7 +2905,9 @@
     "Добавьте в NixOS configuration.nix:": "NixOS configuration.nix에 추가하세요:",
     "Установите для вашей ОС:": "사용 중인 OS에 설치:",
     "Копировать": "복사",
-    "Нет прав записи USB HID (/dev/hidraw*) для аппаратного DSP. Выполните:": "하드웨어 DSP용 USB HID (/dev/hidraw*) 쓰기 권한이 없습니다. 다음을 실행하세요:"
+    "Нет прав записи USB HID (/dev/hidraw*) для аппаратного DSP. Выполните:": "하드웨어 DSP용 USB HID (/dev/hidraw*) 쓰기 권한이 없습니다. 다음을 실행하세요:",
+    "Настройки RHS (Razer Headset Studio)": "RHS 설정 (Razer Headset Studio)",
+    "Студия звука, 7.1 Spatial, Chroma RGB и мониторинг для Razer BlackShark и Kraken": "Razer BlackShark 및 Kraken용 오디오 스튜디오, 7.1 Spatial, Chroma RGB 및 배터리 모니터"
   },
   "tr": {
     "Основные": "Genel",
@@ -3176,6 +3196,8 @@
     "Добавьте в NixOS configuration.nix:": "NixOS configuration.nix dosyasına ekleyin:",
     "Установите для вашей ОС:": "İşletim sisteminiz için kurun:",
     "Копировать": "Kopyala",
-    "Нет прав записи USB HID (/dev/hidraw*) для аппаратного DSP. Выполните:": "Donanım DSP için USB HID (/dev/hidraw*) yazma izni yok. Şunu çalıştırın:"
+    "Нет прав записи USB HID (/dev/hidraw*) для аппаратного DSP. Выполните:": "Donanım DSP için USB HID (/dev/hidraw*) yazma izni yok. Şunu çalıştırın:",
+    "Настройки RHS (Razer Headset Studio)": "RHS Ayarları (Razer Headset Studio)",
+    "Студия звука, 7.1 Spatial, Chroma RGB и мониторинг для Razer BlackShark и Kraken": "Razer BlackShark ve Kraken için Ses Stüdyosu, 7.1 Spatial, Chroma RGB ve Pil İzleyici"
   }
 }

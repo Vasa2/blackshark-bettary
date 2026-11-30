@@ -1508,7 +1508,7 @@ PluginComponent {
                         iconName: "settings"
                         size: "s"
                         variant: "standard"
-                        tooltipText: root.tr("Настройки BlackShark")
+                        tooltipText: root.tr("Настройки RHS (Razer Headset Studio)")
                         onClicked: {
                             if (popupRoot.closePopout) popupRoot.closePopout();
                             Quickshell.execDetached(["dms", "ipc", "call", "settings", "openWith", "plugin:blacksharkBattery"]);

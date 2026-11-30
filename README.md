@@ -1,4 +1,4 @@
-# BlackShark Battery (Razer BlackShark & Kraken Control for DMS)
+# RHS — Razer Headset Studio
 
 DankMaterialShell (DMS) widget and settings suite for **Razer BlackShark** and **Razer Kraken** headsets on Linux (PipeWire + WirePlumber + EasyEffects).
 
@@ -23,16 +23,16 @@ DankMaterialShell (DMS) widget and settings suite for **Razer BlackShark** and *
 
 - `python3`, `pipewire`, `wireplumber`, `pactl` (`pipewire-pulse` / `pulseaudio-utils`), `easyeffects` (native v7/v8 or Flatpak `com.github.wwmm.easyeffects`)
 - Optional for Chroma RGB: `openrazer-daemon`, `python-dbus`
-- Built-in diagnostics: run `blackshark-ctl doctor` or open DMS Plugin Settings (automatically shows a distro-specific install / `udev` command if any dependency is missing)
+- Built-in diagnostics: run `rhs-ctl doctor` (or `blackshark-ctl doctor`) or open DMS Plugin Settings (automatically shows a distro-specific install / `udev` command if any dependency is missing)
 
 ## Installation
 
 ### Via DMS Plugin Store
-Install `blacksharkBattery` directly from DankMaterialShell Plugins, then add the widget to DankBar. All CLI tools, HRIR assets, and systemd user services live inside the plugin directory and initialize automatically on first run.
+Install **RHS** (`blacksharkBattery`) directly from DankMaterialShell Plugins, then add the widget to DankBar. All CLI tools, HRIR assets, and systemd user services live inside the plugin directory and initialize automatically on first run.
 
 ### Via Git
 ```bash
-git clone https://github.com/Vasa2/blackshark-bettary.git ~/.config/dms/plugins/blacksharkBattery
+git clone https://github.com/Vasa2/razer-headset-studio.git ~/.config/dms/plugins/blacksharkBattery
 cd ~/.config/dms/plugins/blacksharkBattery
 ./install.sh
 ```
@@ -42,7 +42,7 @@ To allow non-root USB HID access (required for BlackShark hardware battery/EQ/LE
 ./install.sh --udev
 ```
 
-To use the CLI from your terminal, ensure `~/.local/bin` is in your `$PATH` (`./install.sh` links `blackshark-ctl` there automatically).
+To use the CLI from your terminal, ensure `~/.local/bin` is in your `$PATH` (`./install.sh` links both `rhs-ctl` and `blackshark-ctl` there automatically).
 
 ## License
 

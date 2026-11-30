@@ -5,7 +5,7 @@ PLUGIN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DMS_PLUGIN_DST="${HOME}/.config/dms/plugins/blacksharkBattery"
 LOCAL_BIN="${HOME}/.local/bin"
 
-echo "==> Installing blacksharkBattery plugin from: ${PLUGIN_DIR}"
+echo "==> Installing RHS (Razer Headset Studio) plugin from: ${PLUGIN_DIR}"
 
 mkdir -p "$(dirname "${DMS_PLUGIN_DST}")" "${LOCAL_BIN}"
 
@@ -15,10 +15,11 @@ if [ "${PLUGIN_DIR}" != "${DMS_PLUGIN_DST}" ]; then
     echo "Linked plugin: ${DMS_PLUGIN_DST} -> ${PLUGIN_DIR}"
 fi
 
-# Expose CLI in ~/.local/bin
+# Expose CLI in ~/.local/bin (rhs-ctl primary + blackshark-ctl compatibility symlink)
 chmod +x "${PLUGIN_DIR}/bin/blackshark-ctl"
+ln -sfn "${PLUGIN_DIR}/bin/blackshark-ctl" "${LOCAL_BIN}/rhs-ctl"
 ln -sfn "${PLUGIN_DIR}/bin/blackshark-ctl" "${LOCAL_BIN}/blackshark-ctl"
-echo "Linked CLI: ${LOCAL_BIN}/blackshark-ctl"
+echo "Linked CLI: ${LOCAL_BIN}/rhs-ctl (alias: blackshark-ctl)"
 
 # Bootstrap ~/.config/blackshark assets & systemd user services cleanly
 "${PLUGIN_DIR}/bin/blackshark-ctl" sync || true

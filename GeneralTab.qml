@@ -31,6 +31,66 @@ Column {
         });
     }
 
+    // Brand Header: Full expansion & project link inside Settings
+    Rectangle {
+        id: brandHeaderCard
+        width: parent.width
+        implicitHeight: brandRow.implicitHeight + Theme.spacingM * 2
+        radius: Theme.cornerRadius
+        color: Theme.surfaceContainer
+        border.color: Theme.surfaceContainerHighest
+        border.width: 1
+
+        Row {
+            id: brandRow
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: Theme.spacingM
+            spacing: Theme.spacingS
+
+            DIcon {
+                name: "graphic_eq"
+                size: Theme.iconSize
+                color: Theme.primary
+                anchors.verticalCenter: parent.verticalCenter
+            }
+
+            Column {
+                width: parent.width - Theme.iconSize - repoOpenBtn.implicitWidth - Theme.spacingS * 2
+                spacing: 2
+                anchors.verticalCenter: parent.verticalCenter
+
+                StyledText {
+                    text: "RHS — Razer Headset Studio"
+                    font.pixelSize: Theme.fontSizeMedium
+                    font.weight: Font.Bold
+                    color: Theme.surfaceText
+                    width: parent.width
+                    elide: Text.ElideRight
+                }
+
+                StyledText {
+                    text: root.tr("Студия звука, 7.1 Spatial, Chroma RGB и мониторинг для Razer BlackShark и Kraken")
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: Theme.surfaceVariantText
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                }
+            }
+
+            DButton {
+                id: repoOpenBtn
+                text: "GitHub"
+                iconName: "open_in_new"
+                variant: "tonal"
+                buttonHeight: Theme.buttonHeightXS
+                anchors.verticalCenter: parent.verticalCenter
+                onClicked: Quickshell.execDetached(["xdg-open", "https://github.com/Vasa2/razer-headset-studio"])
+            }
+        }
+    }
+
     // Smart diagnostic banner (visible ONLY when packages or USB HID udev rules are missing on this distro)
     Rectangle {
         id: systemCheckCard
