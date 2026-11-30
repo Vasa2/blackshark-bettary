@@ -17,7 +17,7 @@ DankMaterialShell (DMS) widget and settings suite for **Razer BlackShark** and *
 ## Supported Headsets
 
 - **Razer BlackShark**: V2 HyperSpeed (`0565` / `056E`), V2 Pro 2023 (`0555` / `0556`), V2 Pro PS (`1014`), V2 Pro 2020 (`0528`), V2 USB Sound Card (`0529`), BT & 3.5mm Analog.
-- **Razer Kraken**: 7.1 V2 (`0510`), Tournament Edition (`0520`), Ultimate (`0527`), USB/BT Kraken & Kitty variants (automatic `"kraken"` detection).
+- **Razer Kraken**: 7.1 V2 (`0510`), Tournament Edition (`0520`), Ultimate (`0527`), V3 X (`0537`), USB/BT Kraken & Kitty variants (automatic `"kraken"` detection).
 
 ## Dependencies
 

@@ -138,6 +138,15 @@ DEVICE_REGISTRY = {
         "domain": 0x00,
         "capabilities": _caps(battery=False, charging=False, hw_eq=False, chroma_rgb=True),
     },
+    ("00001532", "00000537"): {
+        "id": "kraken_v3_x",
+        "series": "kraken",
+        "name": "Razer Kraken V3 X",
+        "transport": "USB Audio",
+        "protocol": "audio_only",
+        "domain": 0x00,
+        "capabilities": _caps(battery=False, charging=False, hw_eq=False, chroma_rgb=True),
+    },
 }
 
 CONFIG_DIR = os.path.expanduser("~/.config/blackshark")
@@ -197,12 +206,16 @@ def ensure_runtime_environment():
         except Exception:
             pass
 
-    # 3. Copy udev rules reference file if missing
+    # 3. Sync udev rules reference file from bundled assets
     udev_dst = os.path.join(CONFIG_DIR, "99-razer-blackshark.rules")
     udev_src = os.path.join(PLUGIN_ASSETS_DIR, "99-razer-blackshark.rules")
-    if not os.path.exists(udev_dst) and os.path.exists(udev_src):
+    if os.path.exists(udev_src):
         try:
-            shutil.copy2(udev_src, udev_dst)
+            with open(udev_src, "rb") as f:
+                src_bytes = f.read()
+            dst_bytes = open(udev_dst, "rb").read() if os.path.exists(udev_dst) else b""
+            if src_bytes != dst_bytes:
+                shutil.copy2(udev_src, udev_dst)
         except Exception:
             pass
 
@@ -758,43 +771,74 @@ def _infer_razer_usb_fallback(vid, pid, name, hidraw_path=None, transport="USB H
         ),
     }
 
+def _match_device_to_target(candidates, target_sink, sinks):
+    """Select the connected Razer device that best matches an explicit audio_target sink."""
+    if not candidates or not target_sink or target_sink == "auto":
+        return None
+    desc = ""
+    for s in sinks:
+        if s["name"] == target_sink:
+            desc = s.get("desc", "")
+            break
+    target_text = f"{target_sink} {desc}".lower()
+    target_tokens = set(re.findall(r"[a-z0-9]+", target_text))
+    want_series = "kraken" if "kraken" in target_tokens else ("blackshark" if "blackshark" in target_tokens else "")
+
+    best = None
+    best_score = 0
+    for cand in candidates:
+        if want_series and cand.get("series") != want_series:
+            continue
+        name_tokens = [t for t in re.findall(r"[a-z0-9]+", (cand.get("name") or "").lower()) if t != "razer"]
+        score = sum(10 for t in name_tokens if t in target_tokens)
+        if cand.get("series") == want_series and want_series:
+            score += 20
+        if "hs" in name_tokens and "hyperspeed" in target_tokens:
+            score += 5
+        if score > best_score:
+            best_score = score
+            best = cand
+    return best
+
 def detect_blackshark_device():
     """Detect connected Razer BlackShark or Kraken hardware (2.4GHz USB, USB-C, USB Sound Card, Bluetooth, or Analog)."""
     global DEFAULT_DOMAIN, ACTIVE_DEVICE_INFO
     if ACTIVE_DEVICE_INFO is not None:
         return ACTIVE_DEVICE_INFO
 
+    candidates = []
+    seen_vid_pid = set()
+
     # 1. Physical USB HID nodes (bus 0003)
-    fallback_usb_info = None
     for p in sorted(glob.glob("/sys/class/hidraw/hidraw*")):
         try:
             with open(os.path.join(p, "device/uevent"), "r", encoding="utf-8") as f:
                 bus, vid, pid, hid_name = _parse_hidraw_uevent(f.read())
             if bus == "0003" and vid == VID_RAZER:
                 dev_path = f"/dev/{os.path.basename(p)}"
+                rw_path = dev_path if (os.path.exists(dev_path) and os.access(dev_path, os.W_OK)) else None
                 reg = DEVICE_REGISTRY.get((vid, pid))
                 if reg:
                     info = dict(reg)
                     info["capabilities"] = dict(reg["capabilities"])
                     info["vid"] = vid[-4:]
                     info["pid"] = pid[-4:]
-                    info["hidraw"] = dev_path if (os.path.exists(dev_path) and os.access(dev_path, os.W_OK)) else None
+                    info["hidraw"] = rw_path
                     info["present"] = True
-                    DEFAULT_DOMAIN = info.get("domain", 0x80)
-                    ACTIVE_DEVICE_INFO = info
-                    return info
-                low_hid = hid_name.lower()
-                if "blackshark" in low_hid or "kraken" in low_hid:
-                    rw_path = dev_path if (os.path.exists(dev_path) and os.access(dev_path, os.W_OK)) else None
-                    fallback_usb_info = _infer_razer_usb_fallback(vid, pid, hid_name, hidraw_path=rw_path, transport="USB HID")
+                    info["_tier"] = 1
+                    candidates.append(info)
+                    seen_vid_pid.add((vid, pid))
+                else:
+                    low_hid = hid_name.lower()
+                    if "blackshark" in low_hid or "kraken" in low_hid:
+                        info = _infer_razer_usb_fallback(vid, pid, hid_name, hidraw_path=rw_path, transport="USB HID")
+                        info["_tier"] = 2
+                        candidates.append(info)
+                        seen_vid_pid.add((vid, pid))
         except Exception:
             pass
-    if fallback_usb_info:
-        ACTIVE_DEVICE_INFO = fallback_usb_info
-        return fallback_usb_info
 
     # 2. USB devices without hidraw match (e.g. Razer USB Sound Card 0529, Kraken USB DACs, or permissionless USB)
-    fallback_sysusb_info = None
     for udir in sorted(glob.glob("/sys/bus/usb/devices/*")):
         try:
             vfile = os.path.join(udir, "idVendor")
@@ -803,6 +847,8 @@ def detect_blackshark_device():
                 continue
             v_hex = "0000" + open(vfile).read().strip().upper()
             p_hex = "0000" + open(pfile).read().strip().upper()
+            if (v_hex, p_hex) in seen_vid_pid:
+                continue
             reg = DEVICE_REGISTRY.get((v_hex, p_hex))
             if reg:
                 info = dict(reg)
@@ -811,21 +857,22 @@ def detect_blackshark_device():
                 info["pid"] = p_hex[-4:]
                 info["hidraw"] = None
                 info["present"] = True
-                ACTIVE_DEVICE_INFO = info
-                return info
-            if v_hex == VID_RAZER and fallback_sysusb_info is None:
+                info["_tier"] = 3
+                candidates.append(info)
+                seen_vid_pid.add((v_hex, p_hex))
+            elif v_hex == VID_RAZER:
                 prod_file = os.path.join(udir, "product")
                 prod_name = open(prod_file).read().strip() if os.path.exists(prod_file) else ""
                 low_prod = prod_name.lower()
                 if "blackshark" in low_prod or "kraken" in low_prod:
-                    fallback_sysusb_info = _infer_razer_usb_fallback(v_hex, p_hex, prod_name, hidraw_path=None, transport="USB Audio")
+                    info = _infer_razer_usb_fallback(v_hex, p_hex, prod_name, hidraw_path=None, transport="USB Audio")
+                    info["_tier"] = 4
+                    candidates.append(info)
+                    seen_vid_pid.add((v_hex, p_hex))
         except Exception:
             pass
-    if fallback_sysusb_info:
-        ACTIVE_DEVICE_INFO = fallback_sysusb_info
-        return fallback_sysusb_info
 
-    # 3. Bluetooth Razer headset (bus 0005 hidraw or bluez_output sink)
+    # 3. Bluetooth Razer headset (bus 0005 hidraw)
     for p in sorted(glob.glob("/sys/class/hidraw/hidraw*")):
         try:
             with open(os.path.join(p, "device/uevent"), "r", encoding="utf-8") as f:
@@ -846,13 +893,27 @@ def detect_blackshark_device():
                     "hidraw": None,
                     "present": True,
                     "capabilities": _caps(battery=True, charging=False, hw_eq=False, chroma_rgb=("kitty" in low_hid)),
+                    "_tier": 5,
                 }
-                ACTIVE_DEVICE_INFO = info
-                return info
+                candidates.append(info)
         except Exception:
             pass
 
-    sinks = _list_pactl_nodes("sinks")
+    target = load_audio_target()
+    target_sink = target.get("sink", "auto")
+    sinks = _list_pactl_nodes("sinks") if (candidates and target_sink != "auto") or not candidates else []
+
+    if candidates:
+        chosen = _match_device_to_target(candidates, target_sink, sinks)
+        if chosen is None:
+            candidates.sort(key=lambda c: (c.get("_tier", 99), 0 if c.get("hidraw") else 1))
+            chosen = candidates[0]
+        chosen.pop("_tier", None)
+        for c in candidates:
+            c.pop("_tier", None)
+        DEFAULT_DOMAIN = chosen.get("domain", 0x80)
+        ACTIVE_DEVICE_INFO = chosen
+        return chosen
     razer_sinks = []
     for s in sinks:
         low_n = s["name"].lower()
@@ -894,8 +955,7 @@ def detect_blackshark_device():
         return info
 
     # 4. Analog / Manual PipeWire target (for 3.5mm BlackShark V2 / V2 X / Kraken 3.5mm)
-    target = load_audio_target()
-    if target.get("sink", "auto") != "auto":
+    if target_sink != "auto":
         matched_sink = next((s for s in sinks if s["name"] == target["sink"]), None)
         if matched_sink is not None:
             low_d = matched_sink.get("desc", "").lower()
@@ -1787,10 +1847,21 @@ def get_sidetone_stream_node_id():
         pass
     return None
 
-def _pick_razer_audio_node(nodes, is_source=False):
-    """Select the best Razer BlackShark / Kraken audio node, preferring 'game' over 'chat' on dual-endpoint USB DACs."""
+def _extract_alsa_card_key(node_name):
+    """Extract hardware card identifier from PipeWire/PulseAudio ALSA node name (e.g. usb-Razer_Razer_Kraken_V3_X_00000000-00)."""
+    if not node_name:
+        return ""
+    m = re.match(r"^(?:alsa_output|alsa_input)\.(.+?)\.(?:analog|mono|iec958|pro)", node_name)
+    return m.group(1).lower() if m else ""
+
+def _pick_razer_audio_node(nodes, is_source=False, preferred_sink=None):
+    """Select the best Razer BlackShark / Kraken audio node, preferring explicit sink card match and 'game' over 'chat'."""
     best = None
     best_score = -1
+    pref_card = _extract_alsa_card_key(preferred_sink)
+    pref_low = (preferred_sink or "").lower()
+    pref_series = "kraken" if "kraken" in pref_low else ("blackshark" if "blackshark" in pref_low else "")
+
     for n in nodes:
         low_n = n["name"].lower()
         low_d = n["desc"].lower()
@@ -1800,6 +1871,10 @@ def _pick_razer_audio_node(nodes, is_source=False):
         if not (is_family or is_razer):
             continue
         score = 100 if is_family else 50
+        if pref_card and pref_card in low_n:
+            score += 200
+        elif pref_series and pref_series in combined:
+            score += 50
         if not is_source:
             if "game" in combined:
                 score += 20
@@ -1859,7 +1934,10 @@ def get_blackshark_source_name():
             if n["name"] == t_src:
                 return t_src
 
-    return _pick_razer_audio_node(nodes, is_source=True)
+    pref_sink = target.get("sink", "auto")
+    if not pref_sink or pref_sink == "auto":
+        pref_sink = get_blackshark_sink_name()
+    return _pick_razer_audio_node(nodes, is_source=True, preferred_sink=pref_sink)
 
 def cmd_list_audio_devices():
     print(json.dumps({
@@ -4558,6 +4636,7 @@ def cmd_volume_sync():
     last_virt_mute = is_sink_muted(def_sink) if def_sink else last_hw_mute
 
     ignore_until = 0.0
+    last_target_mtime = os.path.getmtime(AUDIO_TARGET_FILE) if os.path.exists(AUDIO_TARGET_FILE) else 0.0
 
     while True:
         try:
@@ -4572,14 +4651,19 @@ def cmd_volume_sync():
                 if now < ignore_until:
                     continue
 
-                if is_src_evt:
+                cur_target_mtime = os.path.getmtime(AUDIO_TARGET_FILE) if os.path.exists(AUDIO_TARGET_FILE) else 0.0
+                target_changed = cur_target_mtime != last_target_mtime
+                if target_changed:
+                    last_target_mtime = cur_target_mtime
+
+                if is_src_evt and not target_changed:
                     sync_audio_routing_on_hotplug(hw_sink)
                     if not is_sink_evt:
                         continue
 
-                # Re-detect physical BlackShark sink on hotplug or if current disappeared
+                # Re-detect physical headset sink on hotplug, target change, or if current disappeared
                 cur_hw_vol = get_sink_volume_percent(hw_sink)
-                if cur_hw_vol is None or "new" in line or "remove" in line:
+                if cur_hw_vol is None or target_changed or "new" in line or "remove" in line:
                     new_hw = get_blackshark_sink_name()
                     if new_hw and new_hw != hw_sink:
                         hw_sink = new_hw

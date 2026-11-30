@@ -459,15 +459,17 @@ PluginComponent {
     property int fallbackLevel: -1
     property bool fallbackCharging: false
 
-    readonly property bool isConnected: (headsetDev !== null && headsetDev.ready) || fallbackLevel >= 0 || (!hasBattery && devicePresentNoBattery)
+    readonly property bool isConnected: (!root.hasBattery && root.devicePresentNoBattery) || (headsetDev !== null && headsetDev.ready) || fallbackLevel >= 0
     readonly property int batteryLevel: {
+        if (!root.hasBattery)
+            return -1;
         if (headsetDev && headsetDev.ready) {
             const p = headsetDev.percentage;
             return p > 1.0 ? Math.round(p) : Math.round(p * 100);
         }
         return fallbackLevel;
     }
-    readonly property bool isCharging: headsetDev ? (headsetDev.state === UPowerDeviceState.Charging) : fallbackCharging
+    readonly property bool isCharging: !root.hasBattery ? false : (headsetDev ? (headsetDev.state === UPowerDeviceState.Charging) : fallbackCharging)
 
     // Colors
     readonly property color colorWarning: "#FDD835"
@@ -1208,6 +1210,23 @@ PluginComponent {
     }
     Timer { id: sidetoneReloadTimer; interval: 100; repeat: false; onTriggered: sidetoneWatcher.reload() }
 
+    FileView {
+        id: audioTargetWatcher
+        path: root.configDir + "/audio_target.json"
+        watchChanges: true
+        onFileChanged: audioTargetReloadTimer.restart()
+        onLoaded: {
+            try {
+                var at = JSON.parse(audioTargetWatcher.text() || "{}");
+                if (at.sink !== undefined && at.sink !== root.targetAudioSink) {
+                    root.targetAudioSink = at.sink;
+                    refreshStatusProc.running = true;
+                }
+            } catch(e) {}
+        }
+    }
+    Timer { id: audioTargetReloadTimer; interval: 150; repeat: false; onTriggered: { audioTargetWatcher.reload(); refreshStatusProc.running = true; } }
+
     // Refresh hardware state from blackshark-ctl
     Process {
         id: refreshStatusProc
@@ -1548,6 +1567,7 @@ PluginComponent {
                 Connections {
                     target: root
                     function onIsConnectedChanged() { bodyContainer.relayout(); }
+                    function onHasBatteryChanged() { bodyContainer.relayout(); }
                     function onIsHeadsetActiveSinkChanged() { bodyContainer.relayout(); }
                     function onBatteryLevelChanged() { bodyContainer.relayout(); }
                     function onTraySectionsConfigChanged() { bodyContainer.relayout(); }
