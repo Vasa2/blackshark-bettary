@@ -1,48 +1,107 @@
+<div align="center">
+
 # RHS — Razer Headset Studio
 
-DankMaterialShell (DMS) widget and settings suite for **Razer BlackShark** and **Razer Kraken** headsets on Linux (PipeWire + WirePlumber + EasyEffects).
+**Hardware telemetry, 64-bit Studio EQ, 7.1 Virtual Surround, Mic DSP & Razer Chroma RGB for DankMaterialShell**
+
+[![Version](https://img.shields.io/badge/version-2.0.0-blue?style=flat-square)](plugin.json)
+[![DMS](https://img.shields.io/badge/DMS-%3E%3D1.6.1-7C3AED?style=flat-square)](https://github.com/duxlabs-dev/dux-shell)
+[![License](https://img.shields.io/badge/license-GPL--3.0-green?style=flat-square)](LICENSE)
+[![Audio](https://img.shields.io/badge/audio-PipeWire%20%7C%20EasyEffects-0EA5E9?style=flat-square)](#system-requirements)
+
+**English** · [Русский](docs/readme/README.ru.md) · [Українська](docs/readme/README.uk.md) · [Deutsch](docs/readme/README.de.md) · [简体中文](docs/readme/README.zh_CN.md) · [Español](docs/readme/README.es.md) · [Português](docs/readme/README.pt_BR.md) · [Polski](docs/readme/README.pl.md) · [Français](docs/readme/README.fr.md) · [日本語](docs/readme/README.ja.md) · [한국어](docs/readme/README.ko.md) · [Türkçe](docs/readme/README.tr.md)
+
+</div>
+
+---
+
+## Overview
+
+**RHS (Razer Headset Studio)** turns DankMaterialShell into a full Linux control suite for **Razer BlackShark** and **Razer Kraken** headsets — combining zero-overhead battery telemetry with PipeWire 7.1 binaural surround, EasyEffects 64-bit DSP, direct USB HID hardware registers, and optional OpenRazer Chroma RGB.
 
 ## Features
 
-- **Battery & Status Monitor**: 2.4 GHz HyperSpeed HID, USB-C wired, UPower / sysfs battery, charging alerts, and compact DankBar pill.
-- **Hardware & Studio Audio Engine**:
-  - 10-band onboard DSP EQ (BlackShark V2 HS / V2 Pro 2023)
-  - 64-bit Studio Parametric/Graphic EQ via EasyEffects (`+15 dB` Bass Boost, Voice Clarity, Sound Normalization)
-  - Auto-priority routing for dual-endpoint DACs (`Game` over `Chat` on Kraken Tournament Edition) and custom `audio-target` selection
-- **7.1 Virtual Surround**: PipeWire HeSuVi convolver filter-chain with 8 bundled HRIR profiles (`razer_thx`, `gsx`, `atmos`, `dtshx`, `sbx100`, `cmss`, `waves`, `sonic`).
-- **Microphone DSP & Sidetone**: Post-DSP loopback sidetone, RNNoise noise suppression, Voice Gate, Autogain, and 10-band mic EQ.
-- **Razer Chroma RGB** *(optional via `openrazer-daemon` + `python-dbus`)*: Spectrum, Wave, Static, Breathing, Off, and brightness control.
-- **11 Languages**: Auto-detected from system locale (`en`, `ru`, `uk`, `de`, `zh_CN`, `es`, `pt_BR`, `pl`, `fr`, `ja`, `ko`, `tr`).
+| Area | Capabilities |
+| :--- | :--- |
+| **Battery & Telemetry** | 2.4 GHz HyperSpeed HID, USB-C wired, UPower / `sysfs`, charging alerts, remaining time estimate, compact DankBar pill |
+| **Audio & Studio DSP** | 10-band onboard hardware EQ (`BlackShark V2 HS / V2 Pro 2023`), 64-bit EasyEffects parametric/graphic EQ, AutoEQ import, Bass Boost, Voice Clarity, Sound Normalization |
+| **7.1 Virtual Surround** | PipeWire HeSuVi convolver with 8 bundled HRIR profiles (`razer_thx`, `gsx`, `atmos`, `dtshx`, `sbx100`, `cmss`, `waves`, `sonic`) + 8-channel test |
+| **Microphone & Sidetone** | Post-DSP `pw-loopback` sidetone, RNNoise suppression, Voice Gate, Autogain, and 10-band mic EQ |
+| **Multi-Headset & Routing** | Auto-priority for dual-endpoint DACs (`Game` over `Chat`), automatic USB card mic matching, per-target switching via `audio-target` |
+| **Razer Chroma RGB** | Optional `openrazer-daemon` D-Bus control (`Spectrum`, `Wave`, `Static`, `Breathing`, `Off`, brightness) |
+| **Cross-Distro Diagnostics** | Auto-detects host OS (`/etc/os-release`), missing audio packages, Flatpak/v7/v8 EasyEffects, non-systemd setups, and missing `udev` permissions |
+| **12 Languages** | `en`, `ru`, `uk`, `de`, `zh_CN`, `es`, `pt_BR`, `pl`, `fr`, `ja`, `ko`, `tr` (auto-detected from system locale) |
 
 ## Supported Headsets
 
-- **Razer BlackShark**: V2 HyperSpeed (`0565` / `056E`), V2 Pro 2023 (`0555` / `0556`), V2 Pro PS (`1014`), V2 Pro 2020 (`0528`), V2 USB Sound Card (`0529`), BT & 3.5mm Analog.
-- **Razer Kraken**: 7.1 V2 (`0510`), Tournament Edition (`0520`), Ultimate (`0527`), V3 X (`0537`), USB/BT Kraken & Kitty variants (automatic `"kraken"` detection).
+| Family | Models & USB IDs | Features |
+| :--- | :--- | :--- |
+| **Razer BlackShark** | V2 HyperSpeed (`1532:0565` / `056E`), V2 Pro 2023 (`0555` / `0556`), V2 Pro PS (`1014`), V2 Pro 2020 (`0528`), V2 USB Sound Card (`0529`), BT & 3.5mm Analog | Hardware DSP EQ, battery, sleep timer, dongle LED, DND (on HID models) + Studio DSP + 7.1 |
+| **Razer Kraken** | 7.1 V2 (`1532:0510`), Tournament Edition (`0520`), Ultimate (`0527`), V3 X (`0537`), USB/BT Kraken & Kitty variants | Studio 64-bit DSP + 7.1 Spatial + Game/Chat priority (`TE`) + Chroma RGB via OpenRazer |
 
-## Dependencies
+## System Requirements
 
-- `python3`, `pipewire`, `wireplumber`, `pactl` (`pipewire-pulse` / `pulseaudio-utils`), `easyeffects` (native v7/v8 or Flatpak `com.github.wwmm.easyeffects`)
-- Optional for Chroma RGB: `openrazer-daemon`, `python-dbus`
-- Built-in diagnostics: run `rhs-ctl doctor` (or `blackshark-ctl doctor`) or open DMS Plugin Settings (automatically shows a distro-specific install / `udev` command if any dependency is missing)
+Required audio stack tools: `python3`, `pipewire` (`pw-link`, `pw-dump`), `wireplumber` (`wpctl`), `pactl`, and `easyeffects` (native v7/v8 or Flatpak `com.github.wwmm.easyeffects`).
+Optional for Chroma RGB: `openrazer-daemon`, `python-dbus`.
+
+> [!TIP]
+> You do not need to guess package names manually: open **RHS Settings** or run `rhs-ctl doctor`, and the plugin shows a single copy-pasteable install command strictly for your detected Linux distribution (only if something is missing).
+
+<details>
+<summary>Quick package reference by distribution</summary>
+
+| Distribution | Command |
+| :--- | :--- |
+| **Arch / CachyOS / EndeavourOS** | `sudo pacman -S --needed pipewire pipewire-pulse wireplumber easyeffects` |
+| **Fedora / Nobara** | `sudo dnf install -y pipewire pipewire-utils pulseaudio-utils wireplumber easyeffects` |
+| **Fedora Atomic / Bazzite** | `flatpak install -y flathub com.github.wwmm.easyeffects` |
+| **Ubuntu / Debian / Mint / Pop!_OS** | `sudo apt update && sudo apt install -y pipewire pipewire-bin pulseaudio-utils wireplumber easyeffects` |
+| **openSUSE Tumbleweed / Leap** | `sudo zypper install -y pipewire pipewire-tools pipewire-pulseaudio wireplumber easyeffects` |
+| **Void Linux** | `sudo xbps-install -S pipewire pipewire-pulse wireplumber easyeffects` |
+
+</details>
 
 ## Installation
 
-### Via DMS Plugin Store
-Install **RHS** (`blacksharkBattery`) directly from DankMaterialShell Plugins, then add the widget to DankBar. All CLI tools, HRIR assets, and systemd user services live inside the plugin directory and initialize automatically on first run.
+### Option 1: Via DankMaterialShell
 
-### Via Git
+```bash
+dms plugins install blacksharkBattery
+```
+*(Or search **RHS** in DMS Settings → Plugins → Browse once published in the registry.)*
+
+### Option 2: Via Git
+
 ```bash
 git clone https://github.com/Vasa2/razer-headset-studio.git ~/.config/dms/plugins/blacksharkBattery
 cd ~/.config/dms/plugins/blacksharkBattery
 ./install.sh
 ```
 
-To allow non-root USB HID access (required for BlackShark hardware battery/EQ/LED/sleep control), install the bundled udev rules:
+Enable non-root USB HID permissions (needed for BlackShark onboard DSP EQ, sleep timer, LED, and DND):
+
 ```bash
 ./install.sh --udev
 ```
 
-To use the CLI from your terminal, ensure `~/.local/bin` is in your `$PATH` (`./install.sh` links both `rhs-ctl` and `blackshark-ctl` there automatically).
+Reload DMS and add **RHS** to DankBar:
+
+```bash
+dms ipc call plugins reload blacksharkBattery
+```
+
+## CLI Reference (`rhs-ctl`)
+
+`install.sh` links both `rhs-ctl` and `blackshark-ctl` into `~/.local/bin/`:
+
+```bash
+rhs-ctl status --json          # Full headset, DSP, spatial, RGB & system check JSON
+rhs-ctl doctor                 # Check Linux distro, missing packages & udev permissions
+rhs-ctl spatial on|off|toggle  # Toggle 7.1 Virtual Surround
+rhs-ctl spatial-profile atmos  # Switch HRIR profile
+rhs-ctl probe-hid              # Inspect connected Razer USB / HID / PipeWire nodes
+rhs-ctl sync                   # Restore all saved hardware & DSP profiles
+```
 
 ## License
 
