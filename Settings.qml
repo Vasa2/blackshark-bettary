@@ -64,6 +64,32 @@ PluginSettings {
     property var audioSourcesList: []
     property string targetAudioSink: "auto"
     property string targetAudioSource: "auto"
+    property bool sysNeedsAttention: false
+    property string sysDistroName: ""
+    property string sysDistroFamily: ""
+    property var sysMissingKeys: []
+    property string sysInstallCommand: ""
+    property string sysUdevCommand: ""
+    property bool sysUdevOk: true
+    property string sysEasyEffectsBackend: "native"
+    property bool sysSystemdUser: true
+
+    TextEdit {
+        id: clipboardHelper
+        visible: false
+        width: 0
+        height: 0
+    }
+
+    function copyCommand(cmdText) {
+        if (!cmdText) return;
+        clipboardHelper.text = cmdText;
+        clipboardHelper.selectAll();
+        clipboardHelper.copy();
+        if (typeof ToastService !== "undefined") {
+            ToastService.showInfo(root.tr("Команда скопирована"), cmdText, "", "content_copy");
+        }
+    }
 
     function setChromaRgb(mode, colorHex, brightness) {
         var m = mode || root.chromaMode || "spectrum";
@@ -137,6 +163,18 @@ PluginSettings {
                     if (data.audio_target) {
                         if (data.audio_target.sink) root.targetAudioSink = data.audio_target.sink;
                         if (data.audio_target.source) root.targetAudioSource = data.audio_target.source;
+                    }
+                    if (data.system_check) {
+                        var sc = data.system_check;
+                        root.sysNeedsAttention = !!sc.needs_attention;
+                        root.sysDistroName = (sc.distro && sc.distro.name) ? sc.distro.name : "";
+                        root.sysDistroFamily = (sc.distro && sc.distro.family) ? sc.distro.family : "";
+                        root.sysMissingKeys = Array.isArray(sc.missing_keys) ? sc.missing_keys : [];
+                        root.sysInstallCommand = sc.install_command || "";
+                        root.sysUdevCommand = sc.udev_command || "";
+                        root.sysUdevOk = sc.udev_ok !== false;
+                        root.sysEasyEffectsBackend = sc.ee_backend || "native";
+                        root.sysSystemdUser = sc.systemd_user !== false;
                     }
                 } catch (_) {}
             }
@@ -1258,7 +1296,9 @@ PluginSettings {
 
     FileView {
         id: eeOutputPresetWatcher
-        path: root.homeDir + "/.local/share/easyeffects/output/BlackSharkOutput.json"
+        path: root.sysEasyEffectsBackend === "flatpak"
+              ? (root.homeDir + "/.var/app/com.github.wwmm.easyeffects/data/easyeffects/output/BlackSharkOutput.json")
+              : (root.homeDir + "/.local/share/easyeffects/output/BlackSharkOutput.json")
         watchChanges: true
         onFileChanged: {
             eeOutputReloadTimer.restart();

@@ -405,7 +405,7 @@ Column {
             buttonHeight: Theme.buttonHeightS
             onClicked: {
                 Quickshell.execDetached([root.ctlBin, "mic-sync"]);
-                Quickshell.execDetached(["easyeffects"]);
+                Quickshell.execDetached([root.ctlBin, "open-easyeffects"]);
                 if (typeof ToastService !== "undefined") {
                     ToastService.showInfo("EasyEffects", root.tr("Открыт микрофонный процессор EasyEffects"), "", "tune");
                 }
@@ -834,7 +834,7 @@ Column {
                                         root.setActiveMicPreset(modelData.id);
                                     }
                                     Quickshell.execDetached([root.ctlBin, "mic-sync"]);
-                                    Quickshell.execDetached(["easyeffects"]);
+                                    Quickshell.execDetached([root.ctlBin, "open-easyeffects"]);
                                     if (typeof ToastService !== "undefined") {
                                         ToastService.showInfo("EasyEffects", root.tr("Открыт микрофон в EasyEffects. Настройте эквалайзер и нажмите «Считать из EasyEffects»."), "", "tune");
                                     }
@@ -909,7 +909,7 @@ Column {
             variant: "filled"
             buttonHeight: Theme.buttonHeightS
             onClicked: {
-                Quickshell.execDetached(["easyeffects"]);
+                Quickshell.execDetached([root.ctlBin, "open-easyeffects"]);
             }
         }
 

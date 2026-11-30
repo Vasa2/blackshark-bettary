@@ -276,7 +276,17 @@
     "Дыхание": "Breathing",
     "Выключена": "Off",
     "Цвет подсветки": "Lighting Color",
-    "Яркость": "Brightness"
+    "Яркость": "Brightness",
+    "Команда скопирована": "Command copied",
+    "Требуется донастройка системы": "System setup required",
+    "Определена система: ": "Detected OS: ",
+    "Проверка системных компонентов": "System dependency check",
+    "Проверить": "Re-check",
+    "Не найдены компоненты: {items}": "Missing components: {items}",
+    "Добавьте в NixOS configuration.nix:": "Add to NixOS configuration.nix:",
+    "Установите для вашей ОС:": "Install for your OS:",
+    "Копировать": "Copy",
+    "Нет прав записи USB HID (/dev/hidraw*) для аппаратного DSP. Выполните:": "No USB HID write permission (/dev/hidraw*) for hardware DSP. Run:"
   },
   "uk": {
     "Основные": "Основні",
@@ -555,7 +565,17 @@
     "Дыхание": "Дихання",
     "Выключена": "Вимкнено",
     "Цвет подсветки": "Колір підсвітки",
-    "Яркость": "Яскравість"
+    "Яркость": "Яскравість",
+    "Команда скопирована": "Команду скопійовано",
+    "Требуется донастройка системы": "Потрібне доналаштування системи",
+    "Определена система: ": "Визначена система: ",
+    "Проверка системных компонентов": "Перевірка системних компонентів",
+    "Проверить": "Перевірити",
+    "Не найдены компоненты: {items}": "Не знайдено компоненти: {items}",
+    "Добавьте в NixOS configuration.nix:": "Додайте до NixOS configuration.nix:",
+    "Установите для вашей ОС:": "Встановіть для вашої ОС:",
+    "Копировать": "Копіювати",
+    "Нет прав записи USB HID (/dev/hidraw*) для аппаратного DSP. Выполните:": "Немає прав запису USB HID (/dev/hidraw*) для апаратного DSP. Виконайте:"
   },
   "de": {
     "Основные": "Allgemein",
@@ -834,7 +854,17 @@
     "Цвет подсветки": "Beleuchtungsfarbe",
     "Яркость": "Helligkeit",
     "English": "English",
-    "Русский": "Русский"
+    "Русский": "Русский",
+    "Команда скопирована": "Befehl kopiert",
+    "Требуется донастройка системы": "Systemeinrichtung erforderlich",
+    "Определена система: ": "Erkanntes System: ",
+    "Проверка системных компонентов": "Prüfung der Systemkomponenten",
+    "Проверить": "Erneut prüfen",
+    "Не найдены компоненты: {items}": "Fehlende Komponenten: {items}",
+    "Добавьте в NixOS configuration.nix:": "Zu NixOS configuration.nix hinzufügen:",
+    "Установите для вашей ОС:": "Für Ihr Betriebssystem installieren:",
+    "Копировать": "Kopieren",
+    "Нет прав записи USB HID (/dev/hidraw*) для аппаратного DSP. Выполните:": "Keine USB-HID-Schreibrechte (/dev/hidraw*) für Hardware-DSP. Ausführen:"
   },
   "zh_CN": {
     "Основные": "常规",
@@ -1113,7 +1143,17 @@
     "Дыхание": "呼吸",
     "Выключена": "关闭",
     "Цвет подсветки": "灯光颜色",
-    "Яркость": "亮度"
+    "Яркость": "亮度",
+    "Команда скопирована": "已复制命令",
+    "Требуется донастройка системы": "需要系统配置",
+    "Определена система: ": "检测到的系统：",
+    "Проверка системных компонентов": "系统组件检查",
+    "Проверить": "重新检查",
+    "Не найдены компоненты: {items}": "缺少组件：{items}",
+    "Добавьте в NixOS configuration.nix:": "添加到 NixOS configuration.nix：",
+    "Установите для вашей ОС:": "针对您的系统安装：",
+    "Копировать": "复制",
+    "Нет прав записи USB HID (/dev/hidraw*) для аппаратного DSP. Выполните:": "缺少硬件 DSP 所需的 USB HID (/dev/hidraw*) 写入权限。请运行："
   },
   "es": {
     "Основные": "General",
@@ -1392,7 +1432,17 @@
     "Дыхание": "Respiración",
     "Выключена": "Apagado",
     "Цвет подсветки": "Color de iluminación",
-    "Яркость": "Brillo"
+    "Яркость": "Brillo",
+    "Команда скопирована": "Comando copiado",
+    "Требуется донастройка системы": "Se requiere configuración del sistema",
+    "Определена система: ": "Sistema detectado: ",
+    "Проверка системных компонентов": "Comprobación de componentes del sistema",
+    "Проверить": "Volver a comprobar",
+    "Не найдены компоненты: {items}": "Componentes faltantes: {items}",
+    "Добавьте в NixOS configuration.nix:": "Añade en NixOS configuration.nix:",
+    "Установите для вашей ОС:": "Instala para tu sistema:",
+    "Копировать": "Copiar",
+    "Нет прав записи USB HID (/dev/hidraw*) для аппаратного DSP. Выполните:": "Sin permiso de escritura USB HID (/dev/hidraw*) para DSP por hardware. Ejecuta:"
   },
   "pt_BR": {
     "Основные": "Geral",
@@ -1671,7 +1721,17 @@
     "Дыхание": "Respiração",
     "Выключена": "Desligado",
     "Цвет подсветки": "Cor da iluminação",
-    "Яркость": "Brilho"
+    "Яркость": "Brilho",
+    "Команда скопирована": "Comando copiado",
+    "Требуется донастройка системы": "Configuração do sistema necessária",
+    "Определена система: ": "Sistema detectado: ",
+    "Проверка системных компонентов": "Verificação de componentes do sistema",
+    "Проверить": "Verificar novamente",
+    "Не найдены компоненты: {items}": "Componentes ausentes: {items}",
+    "Добавьте в NixOS configuration.nix:": "Adicione em NixOS configuration.nix:",
+    "Установите для вашей ОС:": "Instale para o seu sistema:",
+    "Копировать": "Copiar",
+    "Нет прав записи USB HID (/dev/hidraw*) для аппаратного DSP. Выполните:": "Sem permissão de escrita USB HID (/dev/hidraw*) para DSP de hardware. Execute:"
   },
   "pl": {
     "Основные": "Ogólne",
@@ -1950,7 +2010,17 @@
     "Дыхание": "Oddychanie",
     "Выключена": "Wyłączone",
     "Цвет подсветки": "Kolor podświetlenia",
-    "Яркость": "Jasność"
+    "Яркость": "Jasność",
+    "Команда скопирована": "Skopiowano polecenie",
+    "Требуется донастройка системы": "Wymagana konfiguracja systemu",
+    "Определена система: ": "Wykryty system: ",
+    "Проверка системных компонентов": "Sprawdzanie komponentów systemowych",
+    "Проверить": "Sprawdź ponownie",
+    "Не найдены компоненты: {items}": "Brakujące komponenty: {items}",
+    "Добавьте в NixOS configuration.nix:": "Dodaj do NixOS configuration.nix:",
+    "Установите для вашей ОС:": "Zainstaluj dla swojego systemu:",
+    "Копировать": "Kopiuj",
+    "Нет прав записи USB HID (/dev/hidraw*) для аппаратного DSP. Выполните:": "Brak uprawnień zapisu USB HID (/dev/hidraw*) dla sprzętowego DSP. Uruchom:"
   },
   "fr": {
     "Основные": "Général",
@@ -2229,7 +2299,17 @@
     "Дыхание": "Respiration",
     "Выключена": "Désactivé",
     "Цвет подсветки": "Couleur d'éclairage",
-    "Яркость": "Luminosité"
+    "Яркость": "Luminosité",
+    "Команда скопирована": "Commande copiée",
+    "Требуется донастройка системы": "Configuration système requise",
+    "Определена система: ": "Système détecté : ",
+    "Проверка системных компонентов": "Vérification des composants système",
+    "Проверить": "Revérifier",
+    "Не найдены компоненты: {items}": "Composants manquants : {items}",
+    "Добавьте в NixOS configuration.nix:": "Ajoutez dans NixOS configuration.nix :",
+    "Установите для вашей ОС:": "Installer pour votre système :",
+    "Копировать": "Copier",
+    "Нет прав записи USB HID (/dev/hidraw*) для аппаратного DSP. Выполните:": "Pas de permission d'écriture USB HID (/dev/hidraw*) pour le DSP matériel. Exécutez :"
   },
   "ja": {
     "Основные": "一般",
@@ -2508,7 +2588,17 @@
     "Дыхание": "ブリージング",
     "Выключена": "オフ",
     "Цвет подсветки": "ライティングカラー",
-    "Яркость": "明るさ"
+    "Яркость": "明るさ",
+    "Команда скопирована": "コマンドをコピーしました",
+    "Требуется донастройка системы": "システム設定が必要です",
+    "Определена система: ": "検出されたOS: ",
+    "Проверка системных компонентов": "システムコンポーネントの確認",
+    "Проверить": "再確認",
+    "Не найдены компоненты: {items}": "不足しているコンポーネント: {items}",
+    "Добавьте в NixOS configuration.nix:": "NixOSの configuration.nix に追加:",
+    "Установите для вашей ОС:": "お使いのOS向けにインストール:",
+    "Копировать": "コピー",
+    "Нет прав записи USB HID (/dev/hidraw*) для аппаратного DSP. Выполните:": "ハードウェアDSP用のUSB HID (/dev/hidraw*) 書き込み権限がありません。実行してください:"
   },
   "ko": {
     "Основные": "일반",
@@ -2787,7 +2877,17 @@
     "Дыхание": "숨쉬기",
     "Выключена": "끄기",
     "Цвет подсветки": "조명 색상",
-    "Яркость": "밝기"
+    "Яркость": "밝기",
+    "Команда скопирована": "명령어가 복사되었습니다",
+    "Требуется донастройка системы": "시스템 설정이 필요합니다",
+    "Определена система: ": "감지된 OS: ",
+    "Проверка системных компонентов": "시스템 구성 요소 확인",
+    "Проверить": "다시 확인",
+    "Не найдены компоненты: {items}": "누락된 구성 요소: {items}",
+    "Добавьте в NixOS configuration.nix:": "NixOS configuration.nix에 추가하세요:",
+    "Установите для вашей ОС:": "사용 중인 OS에 설치:",
+    "Копировать": "복사",
+    "Нет прав записи USB HID (/dev/hidraw*) для аппаратного DSP. Выполните:": "하드웨어 DSP용 USB HID (/dev/hidraw*) 쓰기 권한이 없습니다. 다음을 실행하세요:"
   },
   "tr": {
     "Основные": "Genel",
@@ -3066,6 +3166,16 @@
     "Дыхание": "Nefes Alma",
     "Выключена": "Kapalı",
     "Цвет подсветки": "Aydınlatma Rengi",
-    "Яркость": "Parlaklık"
+    "Яркость": "Parlaklık",
+    "Команда скопирована": "Komut kopyalandı",
+    "Требуется донастройка системы": "Sistem kurulumu gerekiyor",
+    "Определена система: ": "Algılanan sistem: ",
+    "Проверка системных компонентов": "Sistem bileşenleri denetimi",
+    "Проверить": "Yeniden denetle",
+    "Не найдены компоненты: {items}": "Eksik bileşenler: {items}",
+    "Добавьте в NixOS configuration.nix:": "NixOS configuration.nix dosyasına ekleyin:",
+    "Установите для вашей ОС:": "İşletim sisteminiz için kurun:",
+    "Копировать": "Kopyala",
+    "Нет прав записи USB HID (/dev/hidraw*) для аппаратного DSP. Выполните:": "Donanım DSP için USB HID (/dev/hidraw*) yazma izni yok. Şunu çalıştırın:"
   }
 }

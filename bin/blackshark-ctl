@@ -163,8 +163,6 @@ VOICE_CLARITY_FILE = os.path.join(CONFIG_DIR, "voice_clarity.json")
 SOUND_NORM_FILE = os.path.join(CONFIG_DIR, "sound_normalization.json")
 SIDETONE_FILE = os.path.join(CONFIG_DIR, "sidetone.json")
 MIC_SETTINGS_FILE = os.path.join(CONFIG_DIR, "mic_settings.json")
-EE_INPUT_PRESETS_DIR = os.path.expanduser("~/.local/share/easyeffects/input")
-EE_MIC_PRESET_FILE = os.path.join(EE_INPUT_PRESETS_DIR, "BlackSharkMic.json")
 
 SPATIAL_FILE = os.path.join(CONFIG_DIR, "spatial.json")
 SPATIAL_SERVICE = "blackshark-spatial.service"
@@ -175,6 +173,314 @@ ACTIVE_HRIR = os.path.join(HRIR_DIR, "active.wav")
 CHANNEL_TEST_WAV = os.path.join(CONFIG_DIR, "channel_test_71.wav")
 PLUGIN_ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 PLUGIN_ASSETS_DIR = os.path.join(PLUGIN_ROOT, "assets")
+
+_EE_ENV_CACHE = None
+_SYSTEMD_USER_CACHE = None
+
+def _has_user_systemd():
+    """Return True when systemd user session manager is active (False on Void/Artix/Alpine/containers)."""
+    global _SYSTEMD_USER_CACHE
+    if _SYSTEMD_USER_CACHE is not None:
+        return _SYSTEMD_USER_CACHE
+    if not shutil.which("systemctl"):
+        _SYSTEMD_USER_CACHE = False
+        return False
+    try:
+        r = subprocess.run(
+            ["systemctl", "--user", "show-environment"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=1.5,
+        )
+        _SYSTEMD_USER_CACHE = (r.returncode == 0)
+    except Exception:
+        _SYSTEMD_USER_CACHE = False
+    return _SYSTEMD_USER_CACHE
+
+def _has_flatpak_easyeffects():
+    app_id = "com.github.wwmm.easyeffects"
+    if not shutil.which("flatpak"):
+        return False
+    candidates = [
+        f"/var/lib/flatpak/app/{app_id}",
+        os.path.expanduser(f"~/.local/share/flatpak/app/{app_id}"),
+        os.path.expanduser(f"~/.var/app/{app_id}"),
+    ]
+    if any(os.path.isdir(p) for p in candidates):
+        return True
+    try:
+        r = subprocess.run(["flatpak", "info", app_id], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=1.5)
+        return r.returncode == 0
+    except Exception:
+        return False
+
+def _detect_ee_major_version(cmd_prefix, config_dir, data_dir):
+    if os.path.exists(os.path.join(config_dir, "db", "easyeffectsrc")):
+        return 8
+    if not os.path.exists(os.path.join(data_dir, "output")) and os.path.exists(os.path.join(config_dir, "output")):
+        return 7
+    try:
+        out = subprocess.check_output(cmd_prefix + ["--version"], stderr=subprocess.DEVNULL, text=True, timeout=1.5)
+        m = re.search(r"(\d+)\.\d+", out)
+        if m:
+            return int(m.group(1))
+    except Exception:
+        pass
+    return None
+
+def _get_ee_env():
+    """Resolve EasyEffects binary (native vs Flatpak), major version (7 GTK vs 8 Qt6), and config/preset paths."""
+    global _EE_ENV_CACHE
+    if _EE_ENV_CACHE is not None:
+        return _EE_ENV_CACHE
+
+    uid = os.getuid()
+    native_bin = shutil.which("easyeffects")
+    if native_bin:
+        backend = "native"
+        cmd_prefix = [native_bin]
+        config_dir = os.path.expanduser("~/.config/easyeffects")
+        data_dir = os.path.expanduser("~/.local/share/easyeffects")
+        sockets = [f"/run/user/{uid}/EasyEffectsServer"]
+    elif _has_flatpak_easyeffects():
+        backend = "flatpak"
+        flatpak_bin = shutil.which("flatpak") or "flatpak"
+        cmd_prefix = [flatpak_bin, "run", "com.github.wwmm.easyeffects"]
+        config_dir = os.path.expanduser("~/.var/app/com.github.wwmm.easyeffects/config/easyeffects")
+        data_dir = os.path.expanduser("~/.var/app/com.github.wwmm.easyeffects/data/easyeffects")
+        sockets = [
+            f"/run/user/{uid}/app/com.github.wwmm.easyeffects/EasyEffectsServer",
+            f"/run/user/{uid}/EasyEffectsServer",
+        ]
+    else:
+        backend = "none"
+        cmd_prefix = []
+        config_dir = os.path.expanduser("~/.config/easyeffects")
+        data_dir = os.path.expanduser("~/.local/share/easyeffects")
+        sockets = [f"/run/user/{uid}/EasyEffectsServer"]
+
+    major_ver = _detect_ee_major_version(cmd_prefix, config_dir, data_dir) if backend != "none" else None
+    use_legacy_cfg_presets = (major_ver == 7) and (not os.path.exists(os.path.join(data_dir, "output"))) and os.path.exists(os.path.join(config_dir, "output"))
+    presets_base = config_dir if use_legacy_cfg_presets else data_dir
+    service_args = ["--gapplication-service"] if major_ver == 7 else ["--hide-window", "--service-mode"]
+
+    _EE_ENV_CACHE = {
+        "available": backend != "none",
+        "backend": backend,
+        "cmd_prefix": cmd_prefix,
+        "major_version": major_ver,
+        "service_args": service_args,
+        "config_dir": config_dir,
+        "data_dir": data_dir,
+        "db_dir": os.path.join(config_dir, "db"),
+        "db_rc": os.path.join(config_dir, "db", "easyeffectsrc"),
+        "eq_rc": os.path.join(config_dir, "db", "equalizerrc"),
+        "output_presets_dir": os.path.join(presets_base, "output"),
+        "input_presets_dir": os.path.join(presets_base, "input"),
+        "output_preset_file": os.path.join(presets_base, "output", "BlackSharkOutput.json"),
+        "mic_preset_file": os.path.join(presets_base, "input", "BlackSharkMic.json"),
+        "sockets": sockets,
+    }
+    return _EE_ENV_CACHE
+
+_INIT_EE = _get_ee_env()
+EE_OUTPUT_PRESETS_DIR = _INIT_EE["output_presets_dir"]
+EE_OUTPUT_PRESET_FILE = _INIT_EE["output_preset_file"]
+EE_INPUT_PRESETS_DIR = _INIT_EE["input_presets_dir"]
+EE_MIC_PRESET_FILE = _INIT_EE["mic_preset_file"]
+
+def _parse_os_release():
+    path = os.environ.get("BLACKSHARK_OS_RELEASE", "/etc/os-release")
+    info = {}
+    if os.path.exists(path):
+        try:
+            with open(path, "r", encoding="utf-8", errors="ignore") as f:
+                for line in f:
+                    line = line.strip()
+                    if not line or line.startswith("#") or "=" not in line:
+                        continue
+                    k, v = line.split("=", 1)
+                    info[k.strip().upper()] = v.strip().strip('"').strip("'")
+        except Exception:
+            pass
+    return info
+
+def _detect_distro_info():
+    """Classify the host Linux distribution into a package-manager family."""
+    osr = _parse_os_release()
+    did = osr.get("ID", "").lower().strip()
+    id_like = set(osr.get("ID_LIKE", "").lower().split())
+    variant = osr.get("VARIANT_ID", "").lower().strip()
+    pretty = osr.get("PRETTY_NAME") or osr.get("NAME") or (did.capitalize() if did else "Linux")
+    is_ostree = os.path.exists("/run/ostree-booted") or variant in ("silverblue", "kinoite", "sericea", "onyx", "bazzite", "ublue") or did in ("bazzite", "aurora", "bluefin")
+
+    if did == "nixos" or "nixos" in id_like:
+        family = "nixos"
+    elif did in ("arch", "cachyos", "endeavouros", "manjaro", "garuda", "artix", "steamos") or "arch" in id_like:
+        family = "arch"
+    elif did in ("fedora", "nobara", "bazzite", "aurora", "bluefin", "ultramarine", "centos", "rhel", "rocky", "almalinux") or "fedora" in id_like or "rhel" in id_like:
+        family = "fedora_ostree" if is_ostree else "fedora"
+    elif did in ("ubuntu", "debian", "linuxmint", "pop", "zorin", "elementary", "kali", "neon", "mx", "antix") or "ubuntu" in id_like or "debian" in id_like:
+        family = "debian"
+    elif did.startswith("opensuse") or did in ("sles", "suse") or "opensuse" in id_like or "suse" in id_like:
+        family = "opensuse"
+    elif did == "void" or "void" in id_like:
+        family = "void"
+    elif did == "alpine":
+        family = "alpine"
+    elif did == "gentoo":
+        family = "gentoo"
+    else:
+        family = "generic"
+
+    return {"id": did or "linux", "name": pretty, "family": family}
+
+_DISTRO_PKG_TABLE = {
+    "arch": ("sudo pacman -S --needed {pkgs}", {
+        "pipewire": "pipewire",
+        "pactl": "pipewire-pulse",
+        "wireplumber": "wireplumber",
+        "easyeffects": "easyeffects",
+    }),
+    "fedora": ("sudo dnf install -y {pkgs}", {
+        "pipewire": "pipewire pipewire-utils",
+        "pactl": "pulseaudio-utils",
+        "wireplumber": "wireplumber",
+        "easyeffects": "easyeffects",
+    }),
+    "debian": ("sudo apt update && sudo apt install -y {pkgs}", {
+        "pipewire": "pipewire pipewire-bin",
+        "pactl": "pulseaudio-utils",
+        "wireplumber": "wireplumber",
+        "easyeffects": "easyeffects",
+    }),
+    "opensuse": ("sudo zypper install -y {pkgs}", {
+        "pipewire": "pipewire pipewire-tools",
+        "pactl": "pipewire-pulseaudio",
+        "wireplumber": "wireplumber",
+        "easyeffects": "easyeffects",
+    }),
+    "void": ("sudo xbps-install -S {pkgs}", {
+        "pipewire": "pipewire",
+        "pactl": "pipewire-pulse",
+        "wireplumber": "wireplumber",
+        "easyeffects": "easyeffects",
+    }),
+    "alpine": ("doas apk add {pkgs}", {
+        "pipewire": "pipewire pipewire-tools",
+        "pactl": "pipewire-pulse",
+        "wireplumber": "wireplumber",
+        "easyeffects": "easyeffects",
+    }),
+    "gentoo": ("sudo emerge -av {pkgs}", {
+        "pipewire": "media-video/pipewire",
+        "pactl": "media-sound/pulseaudio-utils",
+        "wireplumber": "media-video/wireplumber",
+        "easyeffects": "media-sound/easyeffects",
+    }),
+}
+
+def _build_distro_install_command(family, missing_keys):
+    """Build a single copy-pasteable install command strictly for the user's detected Linux distribution."""
+    if not missing_keys:
+        return ""
+    if family == "nixos":
+        lines = []
+        if "pipewire" in missing_keys or "wireplumber" in missing_keys:
+            lines.append("services.pipewire.enable = true;")
+        if "pactl" in missing_keys:
+            lines.append("services.pipewire.pulse.enable = true;")
+        if "easyeffects" in missing_keys:
+            lines.append("environment.systemPackages = [ pkgs.easyeffects ];")
+        return " ".join(lines)
+    if family == "fedora_ostree":
+        cmds = []
+        base_map = {"pipewire": "pipewire-utils", "pactl": "pulseaudio-utils", "wireplumber": "wireplumber"}
+        base_pkgs = []
+        for k in missing_keys:
+            p = base_map.get(k)
+            if p and p not in base_pkgs:
+                base_pkgs.append(p)
+        if base_pkgs:
+            cmds.append("rpm-ostree install " + " ".join(base_pkgs))
+        if "easyeffects" in missing_keys:
+            cmds.append("flatpak install -y flathub com.github.wwmm.easyeffects")
+        return " && ".join(cmds)
+    if family in _DISTRO_PKG_TABLE:
+        tpl, pkg_map = _DISTRO_PKG_TABLE[family]
+        pkgs = []
+        for k in missing_keys:
+            for tok in pkg_map.get(k, "").split():
+                if tok not in pkgs:
+                    pkgs.append(tok)
+        return tpl.format(pkgs=" ".join(pkgs)) if pkgs else ""
+    fallback = {"pipewire": "pipewire", "pactl": "pactl (pulseaudio-utils / pipewire-pulse)", "wireplumber": "wireplumber", "easyeffects": "easyeffects"}
+    return ", ".join(fallback[k] for k in missing_keys if k in fallback)
+
+def get_system_check(dev_info=None, openrazer_state=None):
+    """Inspect host distro, audio binaries, EasyEffects backend, and HID udev permissions."""
+    distro = _detect_distro_info()
+    ee = _get_ee_env()
+
+    checks = {
+        "pipewire": bool(shutil.which("pipewire") and shutil.which("pw-link") and shutil.which("pw-dump")),
+        "pactl": bool(shutil.which("pactl")),
+        "wireplumber": bool(shutil.which("wpctl")),
+        "easyeffects": bool(ee["available"]),
+    }
+
+    missing_keys = [k for k in ("pipewire", "pactl", "wireplumber", "easyeffects") if not checks[k]]
+    install_cmd = _build_distro_install_command(distro["family"], missing_keys)
+
+    udev_ok = True
+    if dev_info and dev_info.get("present"):
+        proto = dev_info.get("protocol", "audio_only")
+        if proto != "audio_only" and not dev_info.get("hidraw"):
+            udev_ok = False
+
+    rules_file = os.path.join(PLUGIN_ASSETS_DIR, "99-razer-blackshark.rules")
+    udev_cmd = ""
+    if not udev_ok:
+        if distro["family"] == "nixos":
+            udev_cmd = "services.udev.packages = [ (pkgs.writeTextDir \"lib/udev/rules.d/99-razer-blackshark.rules\" (builtins.readFile ./assets/99-razer-blackshark.rules)) ];"
+        else:
+            udev_cmd = f"sudo cp \"{rules_file}\" /etc/udev/rules.d/99-razer-blackshark.rules && sudo udevadm control --reload-rules && sudo udevadm trigger"
+
+    return {
+        "distro": distro,
+        "checks": checks,
+        "missing_keys": missing_keys,
+        "ee_backend": ee["backend"],
+        "ee_major_version": ee["major_version"],
+        "systemd_user": _has_user_systemd(),
+        "udev_ok": udev_ok,
+        "install_command": install_cmd,
+        "udev_command": udev_cmd,
+        "needs_attention": bool(missing_keys) or (not udev_ok),
+    }
+
+def _run_ee_cmd(args, timeout=2):
+    ee = _get_ee_env()
+    if not ee["available"]:
+        return None
+    return subprocess.run(ee["cmd_prefix"] + list(args), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=timeout)
+
+def cmd_open_easyeffects():
+    ee = _get_ee_env()
+    if not ee["available"]:
+        print(json.dumps({"success": False, "error": "easyeffects_not_installed"}))
+        sys.exit(1)
+    subprocess.Popen(ee["cmd_prefix"], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    print(json.dumps({"success": True, "backend": ee["backend"]}))
+
+def cmd_doctor():
+    dev_info = detect_blackshark_device()
+    or_state = OpenRazerClient().get_state()
+    rep = {
+        "device": dev_info,
+        "system_check": get_system_check(dev_info, or_state),
+    }
+    print(json.dumps(rep, indent=2, ensure_ascii=False))
 
 def ensure_runtime_environment():
     """Bootstrap user config, HRIR assets, spatial-7.1.conf, and systemd user services on fresh installs."""
@@ -262,7 +568,7 @@ def ensure_runtime_environment():
                 reload_needed = True
             except Exception:
                 pass
-    if reload_needed:
+    if reload_needed and _has_user_systemd():
         subprocess.run(["systemctl", "--user", "daemon-reload"], capture_output=True)
 
 def _generate_default_channel_test_wav(path):
@@ -1277,11 +1583,12 @@ def make_eq_channel_bands(gains):
         }
     return res
 
-EE_OUTPUT_PRESETS_DIR = os.path.expanduser("~/.local/share/easyeffects/output")
-EE_OUTPUT_PRESET_FILE = os.path.join(EE_OUTPUT_PRESETS_DIR, "BlackSharkOutput.json")
-
 def get_ee_socket_path():
-    return f"/run/user/{os.getuid()}/EasyEffectsServer"
+    ee = _get_ee_env()
+    for sp in ee["sockets"]:
+        if os.path.exists(sp):
+            return sp
+    return ee["sockets"][0]
 
 def ensure_easyeffects_running():
     try:
@@ -1290,25 +1597,30 @@ def ensure_easyeffects_running():
             return True
     except Exception:
         pass
+    ee = _get_ee_env()
+    if not ee["available"]:
+        return False
+    launch_cmd = ee["cmd_prefix"] + ee["service_args"]
     try:
-        subprocess.run(["systemctl", "--user", "reset-failed", "easyeffects-user.service"], capture_output=True)
-        ee_bin = shutil.which("easyeffects") or "/usr/bin/easyeffects"
-        subprocess.run(["systemd-run", "--user", "--unit=easyeffects-user", ee_bin, "--hide-window", "--service-mode"], capture_output=True)
+        if _has_user_systemd() and shutil.which("systemd-run"):
+            subprocess.run(["systemctl", "--user", "reset-failed", "easyeffects-user.service"], capture_output=True)
+            subprocess.run(["systemd-run", "--user", "--unit=easyeffects-user"] + launch_cmd, capture_output=True)
+        else:
+            subprocess.Popen(launch_cmd, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(1.0)
         return True
     except Exception:
-        pass
-    return False
+        return False
 
 def ee_load_preset(section_name, preset_name):
     """
     Loads a preset into EasyEffects.
     Prefers sending command via EasyEffectsServer UNIX domain socket
     to prevent closing/hiding the EasyEffects GUI window.
-    Falls back to `easyeffects -l <preset>` if socket is unavailable.
+    Falls back to `<easyeffects> -l <preset>` (native or Flatpak) if socket is unavailable.
     """
     sock_path = get_ee_socket_path()
-    if os.path.exists(sock_path):
+    if sock_path and os.path.exists(sock_path):
         try:
             s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
             s.connect(sock_path)
@@ -1319,8 +1631,8 @@ def ee_load_preset(section_name, preset_name):
         except Exception:
             pass
     try:
-        subprocess.run(["easyeffects", "-l", preset_name], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
-        return True
+        res = _run_ee_cmd(["-l", preset_name], timeout=3)
+        return res is not None
     except Exception:
         return False
 
@@ -1767,6 +2079,7 @@ def get_status(fd, dev_info=None):
         "color": openrazer_state.get("color", "#00FF00"),
         "brightness": openrazer_state.get("brightness", 100),
     }
+    status["system_check"] = get_system_check(dev_info, openrazer_state)
 
     return status
 
@@ -2207,14 +2520,18 @@ def cmd_sidetone(fd, on_str, vol_str=None):
         source_target = "easyeffects_source"
         sink_target = get_blackshark_sink_name()
 
-        subprocess.run(["systemctl", "--user", "stop", "blackshark-sidetone"], capture_output=True)
-        cmd = [
-            "systemd-run", "--user", "--unit=blackshark-sidetone",
+        if _has_user_systemd():
+            subprocess.run(["systemctl", "--user", "stop", "blackshark-sidetone"], capture_output=True)
+        subprocess.run(["pkill", "-f", "pw-loopback.*BlackShark_Sidetone"], capture_output=True)
+        loop_cmd = [
             "pw-loopback", "-n", "BlackShark_Sidetone", "-l", "1",
             "-C", source_target,
-            "-P", sink_target
+            "-P", sink_target,
         ]
-        subprocess.run(cmd, capture_output=True)
+        if _has_user_systemd() and shutil.which("systemd-run"):
+            subprocess.run(["systemd-run", "--user", "--unit=blackshark-sidetone"] + loop_cmd, capture_output=True)
+        else:
+            subprocess.Popen(loop_cmd, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
         for _ in range(15):
             time.sleep(0.1)
@@ -2222,7 +2539,8 @@ def cmd_sidetone(fd, on_str, vol_str=None):
                 break
         print(f"OK: Sidetone enabled (Post-DSP studio monitoring at {state['level']}/15)")
     else:
-        subprocess.run(["systemctl", "--user", "stop", "blackshark-sidetone"], capture_output=True)
+        if _has_user_systemd():
+            subprocess.run(["systemctl", "--user", "stop", "blackshark-sidetone"], capture_output=True)
         subprocess.run(["pkill", "-f", "pw-loopback.*BlackShark_Sidetone"], capture_output=True)
         print("OK: Sidetone disabled")
 
@@ -2569,8 +2887,8 @@ def cmd_mic_eq_import(file_paths):
     all_profiles = load_mic_profiles()
     print(json.dumps({"success": True, "imported": imported, "profiles": list(all_profiles.keys())}, ensure_ascii=False))
 
-def cmd_mic_eq_import_dialog():
-    file_paths = []
+def _pick_files_dialog(title, filter_desc):
+    """Cross-desktop file picker via PySide6 Qt/Portal, Zenity, or Kdialog without external `which`."""
     try:
         from PySide6.QtWidgets import QApplication, QFileDialog
         app = QApplication.instance()
@@ -2578,47 +2896,53 @@ def cmd_mic_eq_import_dialog():
             app = QApplication(["blackshark-ctl"])
         selected, _ = QFileDialog.getOpenFileNames(
             None,
-            "Выберите профили эквалайзера микрофона",
+            title,
             os.path.expanduser("~"),
-            "Mic EQ Profiles (*.txt *.csv *.json);;All Files (*)"
+            "EQ Profiles (*.txt *.csv *.json *.conf);;All Files (*)",
         )
         if selected:
-            file_paths = selected
+            return list(selected)
     except Exception:
         pass
 
-    if not file_paths:
+    zenity_bin = shutil.which("zenity")
+    if zenity_bin:
         try:
             res = subprocess.run(
-                ["zenity", "--file-selection", "--multiple", "--separator=|",
-                 "--file-filter=Mic EQ Profiles (*.txt *.csv *.json) | *.txt *.csv *.json",
-                 "--title=Выберите профили эквалайзера микрофона"],
-                capture_output=True, text=True
+                [zenity_bin, "--file-selection", "--multiple", "--separator=|",
+                 f"--title={title}",
+                 f"--file-filter={filter_desc} | *.txt *.csv *.json *.conf"],
+                capture_output=True, text=True,
             )
             if res.returncode == 0 and res.stdout.strip():
-                file_paths = [f for f in res.stdout.strip().split("|") if f]
+                return [f for f in res.stdout.strip().split("|") if f]
         except Exception:
             pass
 
-    if not file_paths:
+    kdialog_bin = shutil.which("kdialog")
+    if kdialog_bin:
         try:
             res = subprocess.run(
-                ["kdialog", "--multiple", "--getopenfilename", os.path.expanduser("~"),
-                 "*.txt *.csv *.json | Профили EQ микрофона"],
-                capture_output=True, text=True
+                [kdialog_bin, "--getopenfilename", "--multiple", "--separate-output",
+                 os.path.expanduser("~"),
+                 "*.txt *.csv *.json *.conf | EQ Profiles"],
+                capture_output=True, text=True,
             )
             if res.returncode == 0 and res.stdout.strip():
-                file_paths = [f for f in res.stdout.strip().split() if f]
+                return [f for f in res.stdout.strip().split() if f]
         except Exception:
             pass
+    return []
 
+def cmd_mic_eq_import_dialog():
+    file_paths = _pick_files_dialog("Выберите профили эквалайзера микрофона", "Mic EQ Profiles")
     if file_paths:
         cmd_mic_eq_import(file_paths)
     else:
         print(json.dumps({"success": False, "cancelled": True}))
 
 def parse_ee_equalizerrc(sec_prefix):
-    db_path = os.path.expanduser("~/.config/easyeffects/db/equalizerrc")
+    db_path = _get_ee_env()["eq_rc"]
     if not os.path.exists(db_path):
         return None
     try:
@@ -2725,7 +3049,7 @@ def parse_ee_preset_json(json_path, section_name="output"):
 
 def parse_ee_via_ipc(section_name="output"):
     sock_path = get_ee_socket_path()
-    if not os.path.exists(sock_path):
+    if not sock_path or not os.path.exists(sock_path):
         return None
     try:
         s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -2802,19 +3126,22 @@ def get_freshest_ee_eq(section_name="output"):
 
     # 2. Second priority: Fallback to disk files if socket is not reachable
     sec_prefix = "soe" if section_name == "output" else "sie"
-    default_json = EE_OUTPUT_PRESET_FILE if section_name == "output" else EE_MIC_PRESET_FILE
+    ee = _get_ee_env()
+    default_json = ee["output_preset_file"] if section_name == "output" else ee["mic_preset_file"]
 
     active_preset = None
-    try:
-        cmd_out = subprocess.check_output(["easyeffects", "-a", section_name], text=True, timeout=2).strip()
-        if cmd_out:
-            active_preset = cmd_out
-    except Exception:
-        pass
+    if ee["available"]:
+        try:
+            cmd_out = subprocess.check_output(ee["cmd_prefix"] + ["-a", section_name], stderr=subprocess.DEVNULL, text=True, timeout=2).strip()
+            if cmd_out:
+                active_preset = cmd_out
+        except Exception:
+            pass
 
     json_candidates = []
     if active_preset:
-        preset_file = os.path.expanduser(f"~/.local/share/easyeffects/{section_name}/{active_preset}.json")
+        base_dir = ee["output_presets_dir"] if section_name == "output" else ee["input_presets_dir"]
+        preset_file = os.path.join(base_dir, f"{active_preset}.json")
         if os.path.exists(preset_file):
             json_candidates.append(preset_file)
     if os.path.exists(default_json) and default_json not in json_candidates:
@@ -3439,57 +3766,7 @@ def cmd_software_eq_import(file_paths):
         print(json.dumps({"success": False, "error": "No valid profiles parsed"}))
 
 def cmd_software_eq_import_dialog():
-    file_paths = []
-
-    # 1. PySide6 (Native Qt / Wayland Desktop Portal)
-    try:
-        from PySide6.QtWidgets import QApplication, QFileDialog
-        app = QApplication.instance()
-        if not app:
-            app = QApplication(["blackshark-ctl"])
-        selected, _ = QFileDialog.getOpenFileNames(
-            None,
-            "Выберите файлы эквалайзера AutoEQ для Студийного EQ",
-            os.path.expanduser("~"),
-            "EQ Profiles (*.txt *.csv *.json *.conf);;All Files (*)"
-        )
-        if selected:
-            file_paths = selected
-    except Exception:
-        pass
-
-    # 2. Zenity
-    if not file_paths:
-        zenity = subprocess.run(["which", "zenity"], capture_output=True, text=True)
-        if zenity.returncode == 0:
-            try:
-                res = subprocess.run(
-                    ["zenity", "--file-selection", "--multiple", "--separator=|",
-                     "--title=Выберите файлы эквалайзера AutoEQ для Студийного EQ",
-                     "--file-filter=Файлы эквалайзера (GraphicEQ, ParametricEQ, CSV, JSON) | *.txt *.csv *.json *.conf"],
-                    capture_output=True, text=True
-                )
-                if res.returncode == 0 and res.stdout.strip():
-                    file_paths = [f for f in res.stdout.strip().split("|") if f]
-            except Exception:
-                pass
-
-    # 3. Kdialog
-    if not file_paths:
-        kdialog = subprocess.run(["which", "kdialog"], capture_output=True, text=True)
-        if kdialog.returncode == 0:
-            try:
-                res = subprocess.run(
-                    ["kdialog", "--getopenfilename", "--multiple", "--separate-output",
-                     os.path.expanduser("~"),
-                     "*.txt *.csv *.json *.conf | Профили EQ"],
-                    capture_output=True, text=True
-                )
-                if res.returncode == 0 and res.stdout.strip():
-                    file_paths = [f for f in res.stdout.strip().split() if f]
-            except Exception:
-                pass
-
+    file_paths = _pick_files_dialog("Выберите файлы эквалайзера AutoEQ для Студийного EQ", "EQ Profiles")
     if file_paths:
         cmd_software_eq_import(file_paths)
     else:
@@ -3728,11 +4005,31 @@ def is_spatial_sink_available():
     return is_sink_available(SPATIAL_SINK_NAME)
 
 def is_spatial_service_running():
-    try:
-        res = subprocess.run(["systemctl", "--user", "is-active", "--quiet", SPATIAL_SERVICE])
-        return res.returncode == 0
-    except Exception:
-        return False
+    if _has_user_systemd():
+        try:
+            res = subprocess.run(["systemctl", "--user", "is-active", "--quiet", SPATIAL_SERVICE])
+            if res.returncode == 0:
+                return True
+        except Exception:
+            pass
+    return is_spatial_sink_available()
+
+def _start_spatial_service():
+    if _has_user_systemd():
+        subprocess.run(["systemctl", "--user", "start", SPATIAL_SERVICE], check=False)
+    else:
+        pipewire_bin = shutil.which("pipewire")
+        sp_conf = os.path.join(CONFIG_DIR, "spatial-7.1.conf")
+        if pipewire_bin and os.path.exists(sp_conf):
+            subprocess.Popen([pipewire_bin, "-c", sp_conf], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+def _restart_spatial_service():
+    if _has_user_systemd():
+        subprocess.run(["systemctl", "--user", "restart", SPATIAL_SERVICE], check=False)
+    else:
+        subprocess.run(["pkill", "-f", "pipewire.*spatial-7\\.1\\.conf"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        time.sleep(0.15)
+        _start_spatial_service()
 
 def find_fallback_sink():
     # 1. EasyEffects virtual sink (highest priority for Stereo so Synapse DSP works)
@@ -3791,7 +4088,7 @@ def ensure_wireplumber_routing_clean():
         pass
 
     try:
-        ee_cfg = os.path.expanduser("~/.config/easyeffects/db/easyeffectsrc")
+        ee_cfg = _get_ee_env()["db_rc"]
         if os.path.exists(ee_cfg):
             with open(ee_cfg, "r", encoding="utf-8") as f:
                 content = f.read()
@@ -3884,9 +4181,14 @@ def set_sink_muted(sink_name, muted):
 def ensure_volume_sync_service_running():
     try:
         ensure_runtime_environment()
-        p = subprocess.run(["systemctl", "--user", "is-active", "--quiet", "blackshark-volume-sync"], capture_output=True)
-        if p.returncode != 0:
-            subprocess.run(["systemctl", "--user", "start", "blackshark-volume-sync"], check=False)
+        if _has_user_systemd():
+            p = subprocess.run(["systemctl", "--user", "is-active", "--quiet", "blackshark-volume-sync"], capture_output=True)
+            if p.returncode != 0:
+                subprocess.run(["systemctl", "--user", "start", "blackshark-volume-sync"], check=False)
+        else:
+            p = subprocess.run(["pgrep", "-f", "blackshark-ctl.*volume-sync"], capture_output=True)
+            if p.returncode != 0:
+                subprocess.Popen([os.path.realpath(__file__), "volume-sync"], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     except Exception:
         pass
 
@@ -4015,7 +4317,7 @@ def cmd_spatial(action):
 
         # 2. Start service if not running
         if not is_spatial_service_running():
-            subprocess.run(["systemctl", "--user", "start", SPATIAL_SERVICE], check=False)
+            _start_spatial_service()
             time.sleep(0.3)
 
         # 3. Wait for sink
@@ -4103,7 +4405,7 @@ def cmd_spatial_profile(profile_key):
     save_spatial_state(state)
 
     if is_spatial_service_running():
-        subprocess.run(["systemctl", "--user", "restart", SPATIAL_SERVICE], check=False)
+        _restart_spatial_service()
         for _ in range(15):
             if is_spatial_sink_available():
                 break
@@ -4140,7 +4442,7 @@ def cmd_spatial_test():
 
     if not is_spatial_sink_available():
         if not is_spatial_service_running():
-            subprocess.run(["systemctl", "--user", "start", SPATIAL_SERVICE], check=False)
+            _start_spatial_service()
             time.sleep(0.4)
 
     print("Playing 7.1 Virtual Surround Channel Test (FL -> FC -> FR -> SR -> RR -> RL -> SL -> LFE)...")
@@ -4314,52 +4616,7 @@ def cmd_eq_import(fd, file_paths):
     print(json.dumps({"success": True, "imported": imported, "profiles": list(all_profiles.keys())}))
 
 def cmd_eq_import_dialog(fd):
-    file_paths = []
-    
-    # 1. PySide6
-    try:
-        from PySide6.QtWidgets import QApplication, QFileDialog
-        app = QApplication.instance()
-        if not app:
-            app = QApplication(["blackshark-ctl"])
-        selected, _ = QFileDialog.getOpenFileNames(
-            None,
-            "Выберите профили эквалайзера AutoEQ",
-            os.path.expanduser("~"),
-            "EQ Profiles (*.txt *.csv *.json);;All Files (*)"
-        )
-        if selected:
-            file_paths = selected
-    except Exception:
-        pass
-
-    # 2. Zenity
-    if not file_paths:
-        try:
-            res = subprocess.run(
-                ["zenity", "--file-selection", "--multiple", "--separator=|",
-                 "--file-filter=EQ Profiles (*.txt *.csv *.json) | *.txt *.csv *.json",
-                 "--title=Выберите профили эквалайзера AutoEQ"],
-                capture_output=True, text=True
-            )
-            if res.returncode == 0 and res.stdout.strip():
-                file_paths = [f for f in res.stdout.strip().split("|") if f]
-        except Exception:
-            pass
-
-    # 3. Kdialog
-    if not file_paths:
-        try:
-            res = subprocess.run(
-                ["kdialog", "--multiple", "--getopenfilename", os.path.expanduser("~"),
-                 "*.txt *.csv *.json | Профили EQ"],
-                capture_output=True, text=True
-            )
-            if res.returncode == 0 and res.stdout.strip():
-                file_paths = [f for f in res.stdout.strip().split() if f]
-        except Exception:
-            pass
-
+    file_paths = _pick_files_dialog("Выберите профили эквалайзера AutoEQ", "EQ Profiles")
     if file_paths:
         cmd_eq_import(fd, file_paths)
     else:
@@ -4501,7 +4758,26 @@ def ensure_easyeffects_device_binding(hw_sink, hw_src=None):
     """If EasyEffects is bound to a stale Razer device (e.g. HS_USB vs HS_2.4) or its pipeline is dead, rebind & restart it."""
     if not hw_sink:
         return False
-    ee_cfg = os.path.expanduser("~/.config/easyeffects/db/easyeffectsrc")
+    ee = _get_ee_env()
+    if not ee["available"]:
+        return False
+    ee_cfg = ee["db_rc"]
+
+    # EasyEffects v7 GTK4 fallback (GSettings) when INI database doesn't exist
+    if not os.path.exists(ee_cfg) and ee["backend"] == "native" and ee.get("major_version") == 7 and shutil.which("gsettings"):
+        try:
+            schemas = subprocess.check_output(["gsettings", "list-schemas"], stderr=subprocess.DEVNULL, text=True, timeout=1.5)
+            if "com.github.wwmm.easyeffects.streamoutputs" in schemas:
+                subprocess.run(["gsettings", "set", "com.github.wwmm.easyeffects.streamoutputs", "output-device", hw_sink], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                subprocess.run(["gsettings", "set", "com.github.wwmm.easyeffects.streamoutputs", "use-default-output-device", "false"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            if hw_src and "com.github.wwmm.easyeffects.streaminputs" in schemas:
+                subprocess.run(["gsettings", "set", "com.github.wwmm.easyeffects.streaminputs", "input-device", hw_src], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                subprocess.run(["gsettings", "set", "com.github.wwmm.easyeffects.streaminputs", "use-default-input-device", "false"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except Exception:
+            pass
+        ensure_easyeffects_running()
+        return True
+
     cur_out_dev = None
     cur_in_dev = None
     if os.path.exists(ee_cfg):
@@ -4524,7 +4800,7 @@ def ensure_easyeffects_device_binding(hw_sink, hw_src=None):
 
     # Quit EasyEffects cleanly first so KConfig doesn't overwrite our edit on exit
     try:
-        subprocess.run(["easyeffects", "-q"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=2)
+        _run_ee_cmd(["-q"], timeout=2)
     except Exception:
         pass
     for _ in range(20):
@@ -4786,6 +5062,8 @@ Commands:
   audio-target <sink> [src] Select target PipeWire output/input device ("auto" or node name)
   rgb <mode|status> [hex] [bri] Set Razer Chroma RGB (off|static|breathing|spectrum|wave) via OpenRazer
   probe-hid                Inspect connected Razer HID / Bluetooth / USB / PipeWire hardware
+  doctor                   Inspect host Linux distro, missing dependencies, and udev permissions
+  open-easyeffects         Launch EasyEffects GUI (auto-detects native or Flatpak installation)
   sync                     Restore and sync all saved hardware & DSP settings
 """)
 
@@ -4936,6 +5214,12 @@ def main():
         sys.exit(0)
     elif cmd in ["probe-hid", "probe"]:
         cmd_probe_hid()
+        sys.exit(0)
+    elif cmd in ["doctor", "system-check", "deps"]:
+        cmd_doctor()
+        sys.exit(0)
+    elif cmd in ["open-easyeffects", "launch-easyeffects"]:
+        cmd_open_easyeffects()
         sys.exit(0)
     elif cmd in ["sync", "restore"]:
         dev = find_hidraw_device()

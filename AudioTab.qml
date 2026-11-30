@@ -1213,7 +1213,7 @@ Column {
                 variant: "tonal"
                 buttonHeight: Theme.buttonHeightS
                 onClicked: {
-                    Quickshell.execDetached(["easyeffects"]);
+                    Quickshell.execDetached([root.ctlBin, "open-easyeffects"]);
                     if (typeof ToastService !== "undefined") {
                         ToastService.showInfo("EasyEffects", root.tr("Открыто окно EasyEffects"), "", "tune");
                     }
@@ -1745,7 +1745,7 @@ Column {
                                     if (!root.isSoftwarePresetActive(modelData.id, modelData.label)) {
                                         root.setActiveSoftwarePreset(modelData.id);
                                     }
-                                    Quickshell.execDetached(["easyeffects"]);
+                                    Quickshell.execDetached([root.ctlBin, "open-easyeffects"]);
                                     if (typeof ToastService !== "undefined") {
                                         ToastService.showInfo("EasyEffects", root.tr("Открыто окно EasyEffects. Настройте эквалайзер и нажмите «Считать из EasyEffects»."), "", "tune");
                                     }
@@ -1814,7 +1814,7 @@ Column {
             variant: "tonal"
             buttonHeight: Theme.buttonHeightS
             onClicked: {
-                Quickshell.execDetached(["easyeffects"]);
+                Quickshell.execDetached([root.ctlBin, "open-easyeffects"]);
             }
         }
     }

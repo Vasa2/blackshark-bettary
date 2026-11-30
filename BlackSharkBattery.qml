@@ -34,7 +34,7 @@ PluginComponent {
     readonly property string ctlBin: pluginDir + "/bin/blackshark-ctl"
 
     // Right-click on bar pill directly launches / focuses EasyEffects
-    pillRightClickAction: () => Quickshell.execDetached(["easyeffects"])
+    pillRightClickAction: () => Quickshell.execDetached([root.ctlBin, "open-easyeffects"])
 
     // Reactive UPower device binding (Zero-fork D-Bus integration for 2.4GHz/USB/Bluetooth)
     readonly property var headsetDev: {
@@ -2346,7 +2346,7 @@ PluginComponent {
             height: implicitHeight
             readonly property bool shouldShow: true
             onHeightChanged: bodyContainer.relayout()
-            onClicked: Quickshell.execDetached(["easyeffects"])
+            onClicked: Quickshell.execDetached([root.ctlBin, "open-easyeffects"])
         }
             }
         }

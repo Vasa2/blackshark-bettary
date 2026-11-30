@@ -314,6 +314,16 @@ Item {
         "Эквалайзер сохранен": "Equalizer saved",
         "Пресет «{name}» сохранен в памяти гарнитуры": "Preset \"{name}\" saved to headset memory",
         "Успешно добавлено профилей: {count}": "Successfully imported profiles: {count}",
+        "Команда скопирована": "Command copied",
+        "Требуется донастройка системы": "System setup required",
+        "Определена система: ": "Detected OS: ",
+        "Проверка системных компонентов": "System dependency check",
+        "Проверить": "Re-check",
+        "Не найдены компоненты: {items}": "Missing components: {items}",
+        "Добавьте в NixOS configuration.nix:": "Add to NixOS configuration.nix:",
+        "Установите для вашей ОС:": "Install for your OS:",
+        "Копировать": "Copy",
+        "Нет прав записи USB HID (/dev/hidraw*) для аппаратного DSP. Выполните:": "No USB HID write permission (/dev/hidraw*) for hardware DSP. Run:",
         "~{h}ч {m}м": "~{h}h {m}m",
         "~{h}ч": "~{h}h"
     })

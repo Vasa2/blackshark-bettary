@@ -31,6 +31,201 @@ Column {
         });
     }
 
+    // Smart diagnostic banner (visible ONLY when packages or USB HID udev rules are missing on this distro)
+    Rectangle {
+        id: systemCheckCard
+        visible: root.sysNeedsAttention
+        width: parent.width
+        implicitHeight: sysCheckCol.implicitHeight + Theme.spacingM * 2
+        radius: Theme.cornerRadius
+        color: Theme.surfaceContainer
+        border.color: "#FFB300"
+        border.width: 1
+
+        readonly property string missingSummaryText: {
+            var names = {
+                "pipewire": "PipeWire",
+                "pactl": "pactl (PulseAudio CLI)",
+                "wireplumber": "WirePlumber",
+                "easyeffects": "EasyEffects"
+            };
+            var out = [];
+            var arr = root.sysMissingKeys || [];
+            for (var i = 0; i < arr.length; i++) {
+                out.push(names[arr[i]] || arr[i]);
+            }
+            return out.join(", ");
+        }
+
+        Column {
+            id: sysCheckCol
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: Theme.spacingM
+            spacing: Theme.spacingS
+
+            Row {
+                width: parent.width
+                spacing: Theme.spacingS
+
+                DIcon {
+                    name: "build"
+                    size: Theme.iconSize
+                    color: "#FFB300"
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+
+                Column {
+                    width: parent.width - Theme.iconSize - sysRecheckBtn.implicitWidth - Theme.spacingS * 2
+                    spacing: 2
+                    anchors.verticalCenter: parent.verticalCenter
+
+                    StyledText {
+                        text: root.tr("Требуется донастройка системы")
+                        font.pixelSize: Theme.fontSizeMedium
+                        font.weight: Font.Medium
+                        color: Theme.surfaceText
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                    }
+
+                    StyledText {
+                        text: root.sysDistroName
+                              ? (root.tr("Определена система: ") + root.sysDistroName)
+                              : root.tr("Проверка системных компонентов")
+                        font.pixelSize: Theme.fontSizeSmall
+                        color: Theme.surfaceVariantText
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                    }
+                }
+
+                DButton {
+                    id: sysRecheckBtn
+                    text: root.tr("Проверить")
+                    iconName: "refresh"
+                    variant: "tonal"
+                    buttonHeight: Theme.buttonHeightXS
+                    anchors.verticalCenter: parent.verticalCenter
+                    onClicked: root.refreshDeviceAndAudioLists()
+                }
+            }
+
+            Column {
+                width: parent.width
+                visible: root.sysMissingKeys.length > 0 && root.sysInstallCommand !== ""
+                spacing: Theme.spacingXS
+
+                StyledText {
+                    width: parent.width
+                    text: root.tr("Не найдены компоненты: {items}", { items: systemCheckCard.missingSummaryText })
+                    font.pixelSize: Theme.fontSizeSmall
+                    font.weight: Font.Medium
+                    color: Theme.surfaceText
+                    wrapMode: Text.WordWrap
+                }
+
+                StyledText {
+                    width: parent.width
+                    text: root.sysDistroFamily === "nixos"
+                          ? root.tr("Добавьте в NixOS configuration.nix:")
+                          : root.tr("Установите для вашей ОС:")
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: Theme.surfaceVariantText
+                    wrapMode: Text.WordWrap
+                }
+
+                Rectangle {
+                    width: parent.width
+                    implicitHeight: pkgCmdRow.implicitHeight + Theme.spacingS * 2
+                    radius: Theme.cornerRadius
+                    color: Theme.surfaceContainerHighest
+
+                    Row {
+                        id: pkgCmdRow
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.margins: Theme.spacingS
+                        spacing: Theme.spacingS
+
+                        StyledText {
+                            width: parent.width - copyPkgCmdBtn.implicitWidth - Theme.spacingS
+                            text: root.sysInstallCommand
+                            font.pixelSize: Theme.fontSizeSmall
+                            font.family: "monospace"
+                            color: Theme.surfaceText
+                            wrapMode: Text.WrapAnywhere
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+
+                        DButton {
+                            id: copyPkgCmdBtn
+                            text: root.tr("Копировать")
+                            iconName: "content_copy"
+                            variant: "filled"
+                            buttonHeight: Theme.buttonHeightXS
+                            anchors.verticalCenter: parent.verticalCenter
+                            onClicked: root.copyCommand(root.sysInstallCommand)
+                        }
+                    }
+                }
+            }
+
+            Column {
+                width: parent.width
+                visible: !root.sysUdevOk && root.sysUdevCommand !== ""
+                spacing: Theme.spacingXS
+
+                StyledText {
+                    width: parent.width
+                    text: root.tr("Нет прав записи USB HID (/dev/hidraw*) для аппаратного DSP. Выполните:")
+                    font.pixelSize: Theme.fontSizeSmall
+                    font.weight: Font.Medium
+                    color: Theme.surfaceText
+                    wrapMode: Text.WordWrap
+                }
+
+                Rectangle {
+                    width: parent.width
+                    implicitHeight: udevCmdRow.implicitHeight + Theme.spacingS * 2
+                    radius: Theme.cornerRadius
+                    color: Theme.surfaceContainerHighest
+
+                    Row {
+                        id: udevCmdRow
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.margins: Theme.spacingS
+                        spacing: Theme.spacingS
+
+                        StyledText {
+                            width: parent.width - copyUdevCmdBtn.implicitWidth - Theme.spacingS
+                            text: root.sysUdevCommand
+                            font.pixelSize: Theme.fontSizeSmall
+                            font.family: "monospace"
+                            color: Theme.surfaceText
+                            wrapMode: Text.WrapAnywhere
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+
+                        DButton {
+                            id: copyUdevCmdBtn
+                            text: root.tr("Копировать")
+                            iconName: "content_copy"
+                            variant: "filled"
+                            buttonHeight: Theme.buttonHeightXS
+                            anchors.verticalCenter: parent.verticalCenter
+                            onClicked: root.copyCommand(root.sysUdevCommand)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     // Section: Язык интерфейса
     StyledText {
         width: parent.width

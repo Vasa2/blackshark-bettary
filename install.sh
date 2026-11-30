@@ -23,6 +23,9 @@ echo "Linked CLI: ${LOCAL_BIN}/blackshark-ctl"
 # Bootstrap ~/.config/blackshark assets & systemd user services cleanly
 "${PLUGIN_DIR}/bin/blackshark-ctl" sync || true
 
+# Check distro dependencies and permissions
+"${PLUGIN_DIR}/bin/blackshark-ctl" doctor || true
+
 # Optional udev rules installation when --udev is passed
 if [ "${1:-}" = "--udev" ]; then
     sudo cp "${PLUGIN_DIR}/assets/99-razer-blackshark.rules" /etc/udev/rules.d/99-razer-blackshark.rules

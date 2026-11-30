@@ -21,8 +21,9 @@ DankMaterialShell (DMS) widget and settings suite for **Razer BlackShark** and *
 
 ## Dependencies
 
-- `python3`, `pipewire`, `wireplumber`, `easyeffects`
+- `python3`, `pipewire`, `wireplumber`, `pactl` (`pipewire-pulse` / `pulseaudio-utils`), `easyeffects` (native v7/v8 or Flatpak `com.github.wwmm.easyeffects`)
 - Optional for Chroma RGB: `openrazer-daemon`, `python-dbus`
+- Built-in diagnostics: run `blackshark-ctl doctor` or open DMS Plugin Settings (automatically shows a distro-specific install / `udev` command if any dependency is missing)
 
 ## Installation
 
