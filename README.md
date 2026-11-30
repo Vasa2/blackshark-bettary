@@ -17,6 +17,10 @@
 
 ## Overview
 
+<p align="center">
+  <img src="assets/screenshot.png" alt="RHS — Razer Headset Studio" width="620" />
+</p>
+
 **RHS (Razer Headset Studio)** turns DankMaterialShell into a full Linux control suite for **Razer BlackShark** and **Razer Kraken** headsets — combining zero-overhead battery telemetry with PipeWire 7.1 binaural surround, EasyEffects 64-bit DSP, and direct USB HID hardware registers.
 
 ## Features

@@ -17,6 +17,10 @@
 
 ## 概要
 
+<p align="center">
+  <img src="../../assets/screenshot.png" alt="RHS — Razer Headset Studio" width="620" />
+</p>
+
 **RHS (Razer Headset Studio)** は、Linux 環境の DankMaterialShell 上で **Razer BlackShark** および **Razer Kraken** ヘッドセットを一括管理する統合スイートです。バッテリー残量監視、PipeWire 7.1 バイノーラルサラウンド、EasyEffects 64-bit DSP、USB HID レジスタ制御をひとつにまとめています。
 
 ## 主な機能

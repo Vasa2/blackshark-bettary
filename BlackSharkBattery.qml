@@ -472,7 +472,7 @@ PluginComponent {
     readonly property bool isCharging: !root.hasBattery ? false : (headsetDev ? (headsetDev.state === UPowerDeviceState.Charging) : fallbackCharging)
 
     // Colors
-    readonly property color colorWarning: "#FDD835"
+    readonly property color colorWarning: Theme.warning
     readonly property color colorCritical: Theme.error
 
     // Remaining time calculations based on calibrated baselines:
@@ -1339,7 +1339,7 @@ PluginComponent {
             if (!warnedFullCharge && root.notifyFullCharge) {
                 warnedFullCharge = true;
                 ToastService.showInfo(root.deviceName, root.tr("Аккумулятор полностью заряжен (100%). Кабель можно отключить"), "", "battery_charging_full");
-                Quickshell.execDetached(["notify-send", "-u", "normal", "-i", "battery-full-charged", root.deviceName, root.tr("Аккумулятор полностью заряжен (100%). Кабель можно отключить")]);
+                Quickshell.execDetached(["dms", "notify", "-u", "normal", "-i", "battery-full-charged", root.deviceName, root.tr("Аккумулятор полностью заряжен (100%). Кабель можно отключить")]);
                 if (root.playSoundAlert)
                     AudioService.playNormalNotificationSound();
             }
@@ -1362,7 +1362,7 @@ PluginComponent {
             if (!warnedLow && root.batteryLevel > 0) {
                 warnedLow = true;
                 ToastService.showWarning(root.deviceName + ": " + root.batteryLevel + "%", root.tr("Низкий уровень заряда (осталось {time})", { time: root.heavyTimeText }));
-                Quickshell.execDetached(["notify-send", "-u", "normal", "-i", "audio-headset", root.deviceName + ": " + root.batteryLevel + "%", root.tr("Низкий уровень заряда (осталось {time})", { time: root.heavyTimeText })]);
+                Quickshell.execDetached(["dms", "notify", "-u", "normal", "-i", "audio-headset", root.deviceName + ": " + root.batteryLevel + "%", root.tr("Низкий уровень заряда (осталось {time})", { time: root.heavyTimeText })]);
                 if (root.playSoundAlert)
                     AudioService.playNormalNotificationSound();
             }
@@ -1371,7 +1371,7 @@ PluginComponent {
                 warnedCritical = true;
                 warnedLow = true;
                 ToastService.showError(root.deviceName + ": " + root.batteryLevel + "%", root.tr("Критический уровень! Подключите кабель питания"));
-                Quickshell.execDetached(["notify-send", "-u", "critical", "-i", "battery-caution", root.deviceName + ": " + root.batteryLevel + "%", root.tr("Критический заряд! Подключите кабель питания")]);
+                Quickshell.execDetached(["dms", "notify", "-u", "critical", "-i", "battery-caution", root.deviceName + ": " + root.batteryLevel + "%", root.tr("Критический заряд! Подключите кабель питания")]);
                 if (root.playSoundAlert)
                     AudioService.playCriticalNotificationSound();
             }
@@ -1595,7 +1595,7 @@ PluginComponent {
                     width: Math.max(0, Math.min(parent.width, Math.round(parent.width * (root.batteryLevel / 100.0))))
                     radius: 4
                     color: {
-                        if (root.isCharging) return "#00E676";
+                        if (root.isCharging) return Theme.info;
                         if (root.batteryLevel <= root.criticalThreshold) return Theme.error;
                         if (root.batteryLevel <= root.lowThreshold) return root.colorWarning;
                         return Theme.primary;
@@ -2010,7 +2010,7 @@ PluginComponent {
                             text: (root.hasHwEq && root.eqMode === "hardware")
                                 ? root.tr("Чип: 10 полос (0 мс) • EasyEffects EQ: Обход")
                                 : (root.hasHwEq ? root.tr("Чип: Flat (0 дБ) • EasyEffects EQ активен") : root.tr("Режим: Студийный 64-bit EQ (EasyEffects)"))
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.fontSizeXSmall
                             color: Theme.surfaceVariantText
                             anchors.verticalCenter: parent.verticalCenter
                         }
@@ -2152,7 +2152,7 @@ PluginComponent {
                             x: 4
                             y: slidersBox.zeroY - 10
                             text: "0"
-                            font.pixelSize: 9
+                            font.pixelSize: Theme.fontSizeXSmall - 1
                             color: Theme.surfaceTextAlpha
                             opacity: 0.5
                         }
@@ -2256,7 +2256,7 @@ PluginComponent {
                                         anchors.top: parent.top
                                         anchors.horizontalCenter: parent.horizontalCenter
                                         text: (colItem.bandVal > 0 ? "+" : "") + (colItem.isHw ? colItem.bandVal : (colItem.bandVal % 1 === 0 ? colItem.bandVal : colItem.bandVal.toFixed(1)))
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontSizeXSmall
                                         font.bold: colItem.bandVal !== 0
                                         color: colItem.bandVal !== 0 ? Theme.primary : Theme.surfaceTextAlpha
                                     }
@@ -2295,7 +2295,7 @@ PluginComponent {
                                         anchors.bottom: parent.bottom
                                         anchors.horizontalCenter: parent.horizontalCenter
                                         text: root.bandFreqs[index]
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontSizeXSmall
                                         color: Theme.surfaceVariantText
                                     }
 

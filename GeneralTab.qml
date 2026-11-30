@@ -99,7 +99,7 @@ Column {
         implicitHeight: sysCheckCol.implicitHeight + Theme.spacingM * 2
         radius: Theme.cornerRadius
         color: Theme.surfaceContainer
-        border.color: "#FFB300"
+        border.color: Theme.warning
         border.width: 1
 
         readonly property string missingSummaryText: {
@@ -132,7 +132,7 @@ Column {
                 DIcon {
                     name: "build"
                     size: Theme.iconSize
-                    color: "#FFB300"
+                    color: Theme.warning
                     anchors.verticalCenter: parent.verticalCenter
                 }
 
@@ -820,7 +820,7 @@ Column {
                             StyledText {
                                 anchors.centerIn: parent
                                 text: "#" + (index + 1)
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fontSizeSmall - 1
                                 font.weight: Font.Bold
                                 color: modelData.visible ? Theme.primaryText : Theme.surfaceVariantText
                             }
@@ -849,7 +849,7 @@ Column {
 
                             StyledText {
                                 text: modelData.desc ? root.tr(modelData.desc) : ""
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.fontSizeXSmall
                                 color: Theme.surfaceVariantText
                                 elide: Text.ElideRight
                                 width: parent.width

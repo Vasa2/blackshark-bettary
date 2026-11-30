@@ -17,6 +17,10 @@
 
 ## Überblick
 
+<p align="center">
+  <img src="../../assets/screenshot.png" alt="RHS — Razer Headset Studio" width="620" />
+</p>
+
 **RHS (Razer Headset Studio)** macht DankMaterialShell zu einer vollständigen Linux-Steuerzentrale für **Razer BlackShark**- und **Razer Kraken**-Headsets — mit Akku-Telemetrie, PipeWire 7.1 Binaural-Surround, EasyEffects 64-Bit-DSP und direktem USB-HID-Zugriff.
 
 ## Funktionen

@@ -548,15 +548,15 @@ Column {
                         height: 20
                         width: hwActiveBadge.implicitWidth + 10
                         radius: 10
-                        color: root.currentEqMode === "hardware" ? "#1B5E20" : Theme.surfaceContainerHighest
+                        color: root.currentEqMode === "hardware" ? Theme.primaryContainer : Theme.surfaceContainerHighest
 
                         StyledText {
                             id: hwActiveBadge
                             anchors.centerIn: parent
                             text: root.currentEqMode === "hardware" ? root.tr("АКТИВЕН") : root.tr("ВЫКЛ")
-                            font.pixelSize: 9
+                            font.pixelSize: Theme.fontSizeXSmall - 1
                             font.weight: Font.Bold
-                            color: root.currentEqMode === "hardware" ? "#69F0AE" : Theme.surfaceTextAlpha
+                            color: root.currentEqMode === "hardware" ? Theme.onPrimaryContainer : Theme.surfaceTextAlpha
                         }
                     }
                 }
@@ -623,15 +623,15 @@ Column {
                         height: 20
                         width: swActiveBadge.implicitWidth + 10
                         radius: 10
-                        color: root.currentEqMode === "software" ? "#1B5E20" : Theme.surfaceContainerHighest
+                        color: root.currentEqMode === "software" ? Theme.primaryContainer : Theme.surfaceContainerHighest
 
                         StyledText {
                             id: swActiveBadge
                             anchors.centerIn: parent
                             text: root.currentEqMode === "software" ? root.tr("АКТИВЕН") : root.tr("ВЫКЛ")
-                            font.pixelSize: 9
+                            font.pixelSize: Theme.fontSizeXSmall - 1
                             font.weight: Font.Bold
-                            color: root.currentEqMode === "software" ? "#69F0AE" : Theme.surfaceTextAlpha
+                            color: root.currentEqMode === "software" ? Theme.onPrimaryContainer : Theme.surfaceTextAlpha
                         }
                     }
                 }
@@ -866,7 +866,7 @@ Column {
                                     id: badgeLabel
                                     anchors.centerIn: parent
                                     text: modelData.builtin ? root.tr("Заводской") : root.tr("Пользовательский")
-                                    font.pixelSize: 9
+                                    font.pixelSize: Theme.fontSizeXSmall - 1
                                     font.weight: Font.Medium
                                     color: modelData.builtin ? Theme.surfaceVariantText : Theme.primaryText
                                 }
@@ -879,15 +879,15 @@ Column {
                                 height: 18
                                 width: activeBadgeLabel.implicitWidth + 8
                                 radius: 4
-                                color: "#1B5E20"
+                                color: Theme.primaryContainer
 
                                 StyledText {
                                     id: activeBadgeLabel
                                     anchors.centerIn: parent
                                     text: root.tr("Активен в чипе")
-                                    font.pixelSize: 9
+                                    font.pixelSize: Theme.fontSizeXSmall - 1
                                     font.weight: Font.Bold
-                                    color: "#69F0AE"
+                                    color: Theme.onPrimaryContainer
                                 }
                             }
                         }
@@ -974,7 +974,7 @@ Column {
                                 x: 4
                                 y: 16 + 74 * (6.0 / 15.0) - 10
                                 text: "0"
-                                font.pixelSize: 9
+                                font.pixelSize: Theme.fontSizeXSmall - 1
                                 color: Theme.surfaceTextAlpha
                                 opacity: 0.5
                             }
@@ -1063,7 +1063,7 @@ Column {
                                             anchors.topMargin: 2
                                             anchors.horizontalCenter: parent.horizontalCenter
                                             text: (colItem.bandVal > 0 ? "+" : "") + colItem.bandVal
-                                            font.pixelSize: 10
+                                            font.pixelSize: Theme.fontSizeXSmall
                                             font.bold: colItem.bandVal !== 0
                                             color: colItem.bandVal !== 0 ? Theme.primary : Theme.surfaceTextAlpha
                                         }
@@ -1102,7 +1102,7 @@ Column {
                                             anchors.bottomMargin: 4
                                             anchors.horizontalCenter: parent.horizontalCenter
                                             text: root.bandFreqLabels[index]
-                                            font.pixelSize: 9
+                                            font.pixelSize: Theme.fontSizeXSmall - 1
                                             color: Theme.surfaceVariantText
                                         }
 
@@ -1358,7 +1358,7 @@ Column {
                                     id: swBadgeLabel
                                     anchors.centerIn: parent
                                     text: modelData.builtin ? root.tr("Заводской") : root.tr("Пользовательский")
-                                    font.pixelSize: 9
+                                    font.pixelSize: Theme.fontSizeXSmall - 1
                                     font.weight: Font.Medium
                                     color: modelData.builtin ? Theme.surfaceVariantText : Theme.primaryText
                                 }
@@ -1371,15 +1371,15 @@ Column {
                                 height: 18
                                 width: swActiveBadgeLabel.implicitWidth + 8
                                 radius: 4
-                                color: "#1B5E20"
+                                color: Theme.primaryContainer
 
                                 StyledText {
                                     id: swActiveBadgeLabel
                                     anchors.centerIn: parent
                                     text: root.tr("Активен в EasyEffects")
-                                    font.pixelSize: 9
+                                    font.pixelSize: Theme.fontSizeXSmall - 1
                                     font.weight: Font.Bold
-                                    color: "#69F0AE"
+                                    color: Theme.onPrimaryContainer
                                 }
                             }
                         }
@@ -1451,7 +1451,7 @@ Column {
                             implicitHeight: swPreampRow.implicitHeight + Theme.spacingS * 2
                             radius: Theme.cornerRadius
                             color: Theme.surfaceContainerHighest
-                            border.color: (root.editingSoftwarePreamp > 0) ? "#E57373" : ((root.editingSoftwarePreamp < 0) ? "#81C784" : Theme.surfaceContainerHigh)
+                            border.color: (root.editingSoftwarePreamp > 0) ? Theme.error : ((root.editingSoftwarePreamp < 0) ? Theme.primary : Theme.surfaceContainerHigh)
                             border.width: 1
 
                             Row {
@@ -1465,7 +1465,7 @@ Column {
                                 DIcon {
                                     name: "speed"
                                     size: Theme.fontSizeMedium
-                                    color: (root.editingSoftwarePreamp > 0) ? "#EF5350" : ((root.editingSoftwarePreamp < 0) ? "#66BB6A" : Theme.surfaceText)
+                                    color: (root.editingSoftwarePreamp > 0) ? Theme.error : ((root.editingSoftwarePreamp < 0) ? Theme.primary : Theme.surfaceText)
                                     anchors.verticalCenter: parent.verticalCenter
                                 }
 
@@ -1481,16 +1481,16 @@ Column {
                                     height: 24
                                     width: swPreampValText.implicitWidth + 14
                                     radius: 4
-                                    color: (root.editingSoftwarePreamp > 0) ? "#B71C1C" : ((root.editingSoftwarePreamp < 0) ? "#1B5E20" : Theme.surfaceContainer)
+                                    color: (root.editingSoftwarePreamp > 0) ? Theme.errorContainer : ((root.editingSoftwarePreamp < 0) ? Theme.primaryContainer : Theme.surfaceContainer)
                                     anchors.verticalCenter: parent.verticalCenter
 
                                     StyledText {
                                         id: swPreampValText
                                         anchors.centerIn: parent
                                         text: (root.editingSoftwarePreamp > 0 ? "+" : "") + Number(root.editingSoftwarePreamp).toFixed(1) + " dB"
-                                        font.pixelSize: 11
+                                        font.pixelSize: Theme.fontSizeSmall - 1
                                         font.weight: Font.Bold
-                                        color: (root.editingSoftwarePreamp > 0) ? "#FFCDD2" : ((root.editingSoftwarePreamp < 0) ? "#A5D6A7" : Theme.surfaceText)
+                                        color: (root.editingSoftwarePreamp > 0) ? Theme.errorContainerText : ((root.editingSoftwarePreamp < 0) ? Theme.onPrimaryContainer : Theme.surfaceText)
                                     }
                                 }
 
@@ -1532,7 +1532,7 @@ Column {
 
                                 StyledText {
                                     text: root.tr("Компенсация цифрового клиппинга при усилении частот")
-                                    font.pixelSize: 9
+                                    font.pixelSize: Theme.fontSizeXSmall - 1
                                     color: Theme.surfaceTextAlpha
                                     anchors.verticalCenter: parent.verticalCenter
                                     elide: Text.ElideRight
@@ -1563,7 +1563,7 @@ Column {
                                 x: 4
                                 y: 16 + 74 * 0.5 - 10
                                 text: "0"
-                                font.pixelSize: 9
+                                font.pixelSize: Theme.fontSizeXSmall - 1
                                 color: Theme.surfaceTextAlpha
                                 opacity: 0.5
                             }
@@ -1653,7 +1653,7 @@ Column {
                                             anchors.topMargin: 2
                                             anchors.horizontalCenter: parent.horizontalCenter
                                             text: (swColItem.bandVal > 0 ? "+" : "") + Number(swColItem.bandVal).toFixed(1)
-                                            font.pixelSize: 10
+                                            font.pixelSize: Theme.fontSizeXSmall
                                             font.bold: swColItem.bandVal !== 0
                                             color: swColItem.bandVal !== 0 ? Theme.primary : Theme.surfaceTextAlpha
                                         }
@@ -1692,7 +1692,7 @@ Column {
                                             anchors.bottomMargin: 4
                                             anchors.horizontalCenter: parent.horizontalCenter
                                             text: root.bandFreqLabels[index]
-                                            font.pixelSize: 9
+                                            font.pixelSize: Theme.fontSizeXSmall - 1
                                             color: Theme.surfaceVariantText
                                         }
 

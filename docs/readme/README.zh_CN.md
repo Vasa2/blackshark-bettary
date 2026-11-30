@@ -17,6 +17,10 @@
 
 ## 简介
 
+<p align="center">
+  <img src="../../assets/screenshot.png" alt="RHS — Razer Headset Studio" width="620" />
+</p>
+
 **RHS (Razer Headset Studio)** 为 DankMaterialShell 提供完整的 Linux **Razer BlackShark** 与 **Razer Kraken** 耳机控制中心，集成零开销电量监测、PipeWire 7.1 双耳空间音效、EasyEffects 64 位 DSP 以及 USB HID 硬件寄存器直控。
 
 ## 核心功能

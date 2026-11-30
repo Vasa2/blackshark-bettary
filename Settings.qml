@@ -74,18 +74,9 @@ PluginSettings {
     property string sysEasyEffectsBackend: "native"
     property bool sysSystemdUser: true
 
-    TextEdit {
-        id: clipboardHelper
-        visible: false
-        width: 0
-        height: 0
-    }
-
     function copyCommand(cmdText) {
         if (!cmdText) return;
-        clipboardHelper.text = cmdText;
-        clipboardHelper.selectAll();
-        clipboardHelper.copy();
+        Quickshell.execDetached(["dms", "clipboard", "copy", cmdText]);
         if (typeof ToastService !== "undefined") {
             ToastService.showInfo(root.tr("Команда скопирована"), cmdText, "", "content_copy");
         }
@@ -1885,12 +1876,12 @@ PluginSettings {
     }
 
     function getFilterTypeColor(type) {
-        if (type === "Low-shelf") return "#FFB74D";
-        if (type === "High-shelf") return "#4FC3F7";
-        if (type === "Low-pass") return "#BA68C8";
-        if (type === "High-pass") return "#4DB6AC";
-        if (type === "Notch") return "#E57373";
-        return "#81C784";
+        if (type === "Low-shelf") return Theme.warning;
+        if (type === "High-shelf") return Theme.info;
+        if (type === "Low-pass") return Theme.tertiary;
+        if (type === "High-pass") return Theme.secondary;
+        if (type === "Notch") return Theme.error;
+        return Theme.primary;
     }
 
     function saveSoftwarePresetConfig(config) {

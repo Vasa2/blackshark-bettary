@@ -558,7 +558,7 @@ Column {
                                     id: micBadgeLabel
                                     anchors.centerIn: parent
                                     text: modelData.builtin ? root.tr("Заводской") : root.tr("Пользовательский")
-                                    font.pixelSize: 9
+                                    font.pixelSize: Theme.fontSizeXSmall - 1
                                     font.weight: Font.Medium
                                     color: modelData.builtin ? Theme.surfaceVariantText : Theme.primaryText
                                 }
@@ -571,15 +571,15 @@ Column {
                                 height: 18
                                 width: activeMicBadgeLabel.implicitWidth + 8
                                 radius: 4
-                                color: "#1B5E20"
+                                color: Theme.primaryContainer
 
                                 StyledText {
                                     id: activeMicBadgeLabel
                                     anchors.centerIn: parent
                                     text: root.tr("Активен")
-                                    font.pixelSize: 9
+                                    font.pixelSize: Theme.fontSizeXSmall - 1
                                     font.weight: Font.Bold
-                                    color: "#A5D6A7"
+                                    color: Theme.onPrimaryContainer
                                 }
                             }
                         }
@@ -651,7 +651,7 @@ Column {
                                 x: 4
                                 y: 16 + 74 * 0.5 - 10
                                 text: "0"
-                                font.pixelSize: 9
+                                font.pixelSize: Theme.fontSizeXSmall - 1
                                 color: Theme.surfaceTextAlpha
                                 opacity: 0.5
                             }
@@ -742,7 +742,7 @@ Column {
                                             anchors.topMargin: 2
                                             anchors.horizontalCenter: parent.horizontalCenter
                                             text: (micColItem.bandVal > 0 ? "+" : "") + micColItem.bandVal
-                                            font.pixelSize: 10
+                                            font.pixelSize: Theme.fontSizeXSmall
                                             font.bold: micColItem.bandVal !== 0
                                             color: micColItem.bandVal !== 0 ? Theme.primary : Theme.surfaceTextAlpha
                                         }
@@ -781,7 +781,7 @@ Column {
                                             anchors.bottomMargin: 4
                                             anchors.horizontalCenter: parent.horizontalCenter
                                             text: root.micFreqLabels[bandIdx]
-                                            font.pixelSize: 9
+                                            font.pixelSize: Theme.fontSizeXSmall - 1
                                             color: Theme.surfaceVariantText
                                         }
 
@@ -919,7 +919,7 @@ Column {
             variant: "tonal"
             buttonHeight: Theme.buttonHeightS
             onClicked: {
-                Quickshell.execDetached(["pavucontrol", "-t", "4"]);
+                Quickshell.execDetached(["dms", "ipc", "call", "settings", "openWith", "audio"]);
             }
         }
     }
