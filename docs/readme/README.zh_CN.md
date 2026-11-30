@@ -2,7 +2,7 @@
 
 # RHS — Razer Headset Studio
 
-**面向 DankMaterialShell 的硬件电量监测、64 位工作室均衡器、7.1 虚拟环绕声、麦克风 DSP 与 Razer Chroma RGB 控制套件**
+**面向 DankMaterialShell 的硬件电量监测、64 位工作室均衡器、7.1 虚拟环绕声与麦克风 DSP 控制套件**
 
 [![Version](https://img.shields.io/badge/version-2.0.0-blue?style=flat-square)](../../plugin.json)
 [![DMS](https://img.shields.io/badge/DMS-%3E%3D1.6.1-7C3AED?style=flat-square)](https://github.com/duxlabs-dev/dux-shell)
@@ -17,7 +17,7 @@
 
 ## 简介
 
-**RHS (Razer Headset Studio)** 为 DankMaterialShell 提供完整的 Linux **Razer BlackShark** 与 **Razer Kraken** 耳机控制中心，集成零开销电量监测、PipeWire 7.1 双耳空间音效、EasyEffects 64 位 DSP、USB HID 硬件寄存器直控以及可选的 OpenRazer Chroma RGB 灯效管理。
+**RHS (Razer Headset Studio)** 为 DankMaterialShell 提供完整的 Linux **Razer BlackShark** 与 **Razer Kraken** 耳机控制中心，集成零开销电量监测、PipeWire 7.1 双耳空间音效、EasyEffects 64 位 DSP 以及 USB HID 硬件寄存器直控。
 
 ## 核心功能
 
@@ -28,7 +28,6 @@
 | **7.1 虚拟环绕声** | PipeWire HeSuVi 卷积引擎，内置 8 套 HRIR 声场配置（`razer_thx`、`gsx`、`atmos`、`dtshx`、`sbx100`、`cmss`、`waves`、`sonic`）及 8 声道测试 |
 | **麦克风与侧音** | 后置 DSP 实时耳返（`pw-loopback`）、RNNoise AI 降噪、语音门限（Voice Gate）、自动增益与 10 段麦克风 EQ |
 | **多耳机与路由** | 双声卡自动优先 `Game` 而非 `Chat`，自动匹配同一 USB 声卡麦克风，支持 `audio-target` 手动切换 |
-| **Razer Chroma RGB** | 可选通过 `openrazer-daemon` D-Bus 控制（光谱循环、波浪、静态、呼吸、关闭及亮度调节） |
 | **跨发行版诊断** | 自动识别系统（`/etc/os-release`）、检测缺失音频包、支持原生 v7/v8 及 Flatpak EasyEffects、无 systemd 系统与 `udev` 权限检测 |
 | **12 种语言** | `en`、`ru`、`uk`、`de`、`zh_CN`、`es`、`pt_BR`、`pl`、`fr`、`ja`、`ko`、`tr`（自动匹配系统语言） |
 
@@ -37,12 +36,11 @@
 | 系列 | 型号与 USB ID | 支持功能 |
 | :--- | :--- | :--- |
 | **Razer BlackShark** | V2 HyperSpeed (`1532:0565` / `056E`)、V2 Pro 2023 (`0555` / `0556`)、V2 Pro PS (`1014`)、V2 Pro 2020 (`0528`)、V2 USB Sound Card (`0529`)、蓝牙与 3.5mm | 硬件 DSP EQ、电量、休眠定时、接收器 LED、蓝牙免打扰（HID 型号）+ 工作室 DSP + 7.1 |
-| **Razer Kraken** | 7.1 V2 (`1532:0510`)、Tournament Edition (`0520`)、Ultimate (`0527`)、V3 X (`0537`)、USB/蓝牙 Kraken 与 Kitty 系列 | 工作室 64 位 DSP + 7.1 空间音效 + Game/Chat 优先路由 (`TE`) + OpenRazer Chroma RGB |
+| **Razer Kraken** | 7.1 V2 (`1532:0510`)、Tournament Edition (`0520`)、Ultimate (`0527`)、V3 X (`0537`)、USB/蓝牙 Kraken 与 Kitty 系列 | 工作室 64 位 DSP + 7.1 空间音效 + Game/Chat 优先路由 (`TE`) |
 
 ## 系统要求
 
 所需音频依赖：`python3`、`pipewire`（`pw-link`、`pw-dump`）、`wireplumber`（`wpctl`）、`pactl` 与 `easyeffects`（原生 v7/v8 或 Flatpak `com.github.wwmm.easyeffects`）。
-Chroma RGB 可选依赖：`openrazer-daemon`、`python-dbus`。
 
 > [!TIP]
 > 无需手动猜测包名：打开 **RHS 设置** 或运行 `rhs-ctl doctor`，插件会自动识别你的 Linux 发行版并仅在缺少组件时给出可直接复制的安装命令。
@@ -95,7 +93,7 @@ dms ipc call plugins reload blacksharkBattery
 `install.sh` 会在 `~/.local/bin/` 同时创建 `rhs-ctl` 与兼容别名 `blackshark-ctl`：
 
 ```bash
-rhs-ctl status --json          # 输出耳机、DSP、空间音效、RGB 与系统自检 JSON
+rhs-ctl status --json          # 输出耳机、DSP、空间音效与系统自检 JSON
 rhs-ctl doctor                 # 检查当前发行版、缺失依赖与 udev 权限
 rhs-ctl spatial on|off|toggle  # 开关 7.1 虚拟环绕声
 rhs-ctl spatial-profile atmos  # 切换 HRIR 空间配置文件

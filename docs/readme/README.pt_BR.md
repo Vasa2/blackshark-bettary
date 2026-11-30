@@ -2,7 +2,7 @@
 
 # RHS — Razer Headset Studio
 
-**Telemetria de bateria, EQ de estúdio de 64 bits, 7.1 Virtual Surround, DSP de microfone e Razer Chroma RGB para DankMaterialShell**
+**Telemetria de bateria, EQ de estúdio de 64 bits, 7.1 Virtual Surround e DSP de microfone para DankMaterialShell**
 
 [![Version](https://img.shields.io/badge/version-2.0.0-blue?style=flat-square)](../../plugin.json)
 [![DMS](https://img.shields.io/badge/DMS-%3E%3D1.6.1-7C3AED?style=flat-square)](https://github.com/duxlabs-dev/dux-shell)
@@ -17,7 +17,7 @@
 
 ## Visão geral
 
-**RHS (Razer Headset Studio)** transforma o DankMaterialShell em uma suíte completa de controle no Linux para headsets **Razer BlackShark** e **Razer Kraken**, combinando monitoramento de bateria, surround binaural 7.1 via PipeWire, DSP de 64 bits no EasyEffects, acesso direto USB HID e OpenRazer Chroma RGB opcional.
+**RHS (Razer Headset Studio)** transforma o DankMaterialShell em uma suíte completa de controle no Linux para headsets **Razer BlackShark** e **Razer Kraken**, combinando monitoramento de bateria, surround binaural 7.1 via PipeWire, DSP de 64 bits no EasyEffects e acesso direto USB HID.
 
 ## Recursos
 
@@ -28,7 +28,6 @@
 | **7.1 Virtual Surround** | Convolver PipeWire HeSuVi com 8 perfis HRIR incluídos (`razer_thx`, `gsx`, `atmos`, `dtshx`, `sbx100`, `cmss`, `waves`, `sonic`) + teste de 8 canais |
 | **Microfone e Sidetone** | Retorno pós-DSP (`pw-loopback`), cancelamento de ruído RNNoise, Voice Gate, Autogain e EQ de 10 bandas para microfone |
 | **Multi-headset e roteamento** | Prioridade `Game` sobre `Chat` em DACs duplos, pareamento automático do microfone da mesma placa USB e seleção via `audio-target` |
-| **Razer Chroma RGB** | Controle opcional via D-Bus do `openrazer-daemon` (`Spectrum`, `Wave`, `Static`, `Breathing`, `Off`, brilho) |
 | **Diagnóstico multi-distro** | Detecta a distro (`/etc/os-release`), pacotes ausentes, EasyEffects v7/v8/Flatpak, sistemas sem systemd e permissões `udev` |
 | **12 idiomas** | `en`, `ru`, `uk`, `de`, `zh_CN`, `es`, `pt_BR`, `pl`, `fr`, `ja`, `ko`, `tr` (detecção automática pelo idioma do sistema) |
 
@@ -37,12 +36,11 @@
 | Linha | Modelos e IDs USB | Recursos |
 | :--- | :--- | :--- |
 | **Razer BlackShark** | V2 HyperSpeed (`1532:0565` / `056E`), V2 Pro 2023 (`0555` / `0556`), V2 Pro PS (`1014`), V2 Pro 2020 (`0528`), V2 USB Sound Card (`0529`), BT e 3.5 mm | DSP EQ de hardware, bateria, desligamento automático, LED do dongle, DND (nos modelos HID) + DSP de estúdio + 7.1 |
-| **Razer Kraken** | 7.1 V2 (`1532:0510`), Tournament Edition (`0520`), Ultimate (`0527`), V3 X (`0537`), variantes USB/BT Kraken e Kitty | DSP de estúdio 64 bits + 7.1 Spatial + prioridade Game/Chat (`TE`) + Chroma RGB via OpenRazer |
+| **Razer Kraken** | 7.1 V2 (`1532:0510`), Tournament Edition (`0520`), Ultimate (`0527`), V3 X (`0537`), variantes USB/BT Kraken e Kitty | DSP de estúdio 64 bits + 7.1 Spatial + prioridade Game/Chat (`TE`) |
 
 ## Requisitos do sistema
 
 Componentes necessários: `python3`, `pipewire` (`pw-link`, `pw-dump`), `wireplumber` (`wpctl`), `pactl` e `easyeffects` (nativo v7/v8 ou Flatpak `com.github.wwmm.easyeffects`).
-Opcional para Chroma RGB: `openrazer-daemon`, `python-dbus`.
 
 > [!TIP]
 > Você não precisa adivinhar os pacotes: abra as **Configurações do RHS** ou execute `rhs-ctl doctor` para obter exatamente o comando de instalação da sua distribuição Linux.
@@ -95,7 +93,7 @@ dms ipc call plugins reload blacksharkBattery
 `install.sh` vincula tanto `rhs-ctl` quanto `blackshark-ctl` em `~/.local/bin/`:
 
 ```bash
-rhs-ctl status --json          # Status completo do headset, DSP, Spatial, RGB e sistema
+rhs-ctl status --json          # Status completo do headset, DSP, Spatial e sistema
 rhs-ctl doctor                 # Verifica distribuição Linux, pacotes ausentes e udev
 rhs-ctl spatial on|off|toggle  # Alternar 7.1 Virtual Surround
 rhs-ctl spatial-profile atmos  # Trocar perfil HRIR

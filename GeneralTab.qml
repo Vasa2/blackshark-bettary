@@ -71,7 +71,7 @@ Column {
                 }
 
                 StyledText {
-                    text: root.tr("Студия звука, 7.1 Spatial, Chroma RGB и мониторинг для Razer BlackShark и Kraken")
+                    text: root.tr("Студия звука, 7.1 Spatial, DSP микрофона и питание для Razer BlackShark и Kraken")
                     font.pixelSize: Theme.fontSizeSmall
                     color: Theme.surfaceVariantText
                     width: parent.width

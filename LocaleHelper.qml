@@ -254,7 +254,7 @@ Item {
         "Гарнитура не подключена": "Headset disconnected",
         "Настройки BlackShark": "BlackShark Settings",
         "Настройки RHS (Razer Headset Studio)": "RHS Settings (Razer Headset Studio)",
-        "Студия звука, 7.1 Spatial, Chroma RGB и мониторинг для Razer BlackShark и Kraken": "Audio Studio, 7.1 Spatial, Chroma RGB & Battery for Razer BlackShark & Kraken",
+        "Студия звука, 7.1 Spatial, DSP микрофона и питание для Razer BlackShark и Kraken": "Audio Studio, 7.1 Spatial, Mic DSP & Battery for Razer BlackShark & Kraken",
         "Звук идет не в гарнитуру": "Audio not routed to headset",
         "В гарнитуру": "To Headset",
         "Микрофон заглушен (Muted)": "Microphone Muted",

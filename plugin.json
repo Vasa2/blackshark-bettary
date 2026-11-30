@@ -1,7 +1,7 @@
 {
   "id": "blacksharkBattery",
   "name": "RHS",
-  "description": "Razer Headset Studio — Battery, 7.1 Virtual Surround, Chroma RGB, Mic DSP & 64-bit EQ for Razer BlackShark & Kraken",
+  "description": "Razer Headset Studio — Battery, 7.1 Virtual Surround, Mic DSP & 64-bit EQ for Razer BlackShark & Kraken",
   "version": "2.0.0",
   "requires_dms": ">=1.6.1",
   "license": "GPL-3.0",

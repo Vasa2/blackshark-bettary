@@ -2,7 +2,7 @@
 
 # RHS — Razer Headset Studio
 
-**DankMaterialShell 向け バッテリー監視・64-bit スタジオ EQ・7.1 バーチャルサラウンド・マイク DSP・Razer Chroma RGB コントロールスイート**
+**DankMaterialShell 向け バッテリー監視・64-bit スタジオ EQ・7.1 バーチャルサラウンド・マイク DSP コントロールスイート**
 
 [![Version](https://img.shields.io/badge/version-2.0.0-blue?style=flat-square)](../../plugin.json)
 [![DMS](https://img.shields.io/badge/DMS-%3E%3D1.6.1-7C3AED?style=flat-square)](https://github.com/duxlabs-dev/dux-shell)
@@ -17,7 +17,7 @@
 
 ## 概要
 
-**RHS (Razer Headset Studio)** は、Linux 環境の DankMaterialShell 上で **Razer BlackShark** および **Razer Kraken** ヘッドセットを一括管理する統合スイートです。バッテリー残量監視、PipeWire 7.1 バイノーラルサラウンド、EasyEffects 64-bit DSP、USB HID レジスタ制御、OpenRazer Chroma RGB をひとつにまとめています。
+**RHS (Razer Headset Studio)** は、Linux 環境の DankMaterialShell 上で **Razer BlackShark** および **Razer Kraken** ヘッドセットを一括管理する統合スイートです。バッテリー残量監視、PipeWire 7.1 バイノーラルサラウンド、EasyEffects 64-bit DSP、USB HID レジスタ制御をひとつにまとめています。
 
 ## 主な機能
 
@@ -28,7 +28,6 @@
 | **7.1 Virtual Surround** | 8種類の内蔵 HRIR プロファイル（`razer_thx`, `gsx`, `atmos`, `dtshx`, `sbx100`, `cmss`, `waves`, `sonic`）を備えた PipeWire HeSuVi コンボルバ + 8ch テスト |
 | **マイク・サイドトーン** | Post-DSP サイドトーン（`pw-loopback`）、RNNoise ノイズ抑制、Voice Gate、Autogain、10バンド マイク EQ |
 | **複数ヘッドセット・ルーティング** | デュアル DAC における `Game` 優先ルーティング、同一 USB カードのマイク自動選択、`audio-target` 切替 |
-| **Razer Chroma RGB** | `openrazer-daemon` D-Bus 経由のライティング制御（Spectrum / Wave / Static / Breathing / Off・輝度） |
 | **ディストロ自動診断** | OS 判定（`/etc/os-release`）、不足パッケージ検出、Flatpak / EasyEffects v7・v8 対応、非 systemd 環境および `udev` 権限チェック |
 | **12言語対応** | `en`, `ru`, `uk`, `de`, `zh_CN`, `es`, `pt_BR`, `pl`, `fr`, `ja`, `ko`, `tr`（システムロケールから自動選択） |
 
@@ -37,12 +36,11 @@
 | シリーズ | モデル・USB ID | 対応機能 |
 | :--- | :--- | :--- |
 | **Razer BlackShark** | V2 HyperSpeed (`1532:0565` / `056E`)、V2 Pro 2023 (`0555` / `0556`)、V2 Pro PS (`1014`)、V2 Pro 2020 (`0528`)、V2 USB Sound Card (`0529`)、Bluetooth・3.5mm | ハードウェア DSP EQ、バッテリー、スリープタイマー、ドングル LED、DND（HIDモデル）+ スタジオ DSP + 7.1 |
-| **Razer Kraken** | 7.1 V2 (`1532:0510`)、Tournament Edition (`0520`)、Ultimate (`0527`)、V3 X (`0537`)、USB/BT Kraken・Kitty 各モデル | スタジオ 64-bit DSP + 7.1 Spatial + Game/Chat 優先（`TE`）+ OpenRazer 経由 Chroma RGB |
+| **Razer Kraken** | 7.1 V2 (`1532:0510`)、Tournament Edition (`0520`)、Ultimate (`0527`)、V3 X (`0537`)、USB/BT Kraken・Kitty 各モデル | スタジオ 64-bit DSP + 7.1 Spatial + Game/Chat 優先（`TE`） |
 
 ## 動作要件
 
 必須コンポーネント：`python3`、`pipewire`（`pw-link`, `pw-dump`）、`wireplumber`（`wpctl`）、`pactl`、`easyeffects`（ネイティブ v7/v8 または Flatpak `com.github.wwmm.easyeffects`）。
-Chroma RGB 用オプション：`openrazer-daemon`、`python-dbus`。
 
 > [!TIP]
 > パッケージ名を手動で調べる必要はありません。**RHS 設定**を開くか `rhs-ctl doctor` を実行すると、お使いの Linux ディストリビューションに最適なインストールコマンドだけが自動表示されます。
@@ -95,7 +93,7 @@ dms ipc call plugins reload blacksharkBattery
 `install.sh` により `~/.local/bin/` へ `rhs-ctl` と互換エイリアス `blackshark-ctl` の両方がリンクされます：
 
 ```bash
-rhs-ctl status --json          # ヘッドセット・DSP・Spatial・RGB・システム診断の JSON 出力
+rhs-ctl status --json          # ヘッドセット・DSP・Spatial・システム診断の JSON 出力
 rhs-ctl doctor                 # Linux ディストリビューション・不足パッケージ・udev 権限確認
 rhs-ctl spatial on|off|toggle  # 7.1 バーチャルサラウンド切替
 rhs-ctl spatial-profile atmos  # HRIR プロファイル変更
